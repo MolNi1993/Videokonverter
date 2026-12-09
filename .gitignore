@@ -1,0 +1,20 @@
+# Abhängigkeiten und Build-Ausgaben
+node_modules/
+dist/
+vendor/ffmpeg/
+vendor/download/
+build-assets/png/
+native/linux/
+
+# Protokolle und Testausgaben
+*.log
+logs/
+debug_*.txt
+vk-tests/
+
+# Betriebssystem / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

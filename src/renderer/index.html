@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
+  <title>Videokonverter (5 V7)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="../../resources/icon.png" alt="">
+      <div class="brand-name" dir="ltr">Videokonverter<small>(5 V7)</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-page="convert"><i data-icon="convert"></i><span data-i18n="nav.convert"></span></button>
+      <button data-page="editor"><i data-icon="scissors"></i><span data-i18n="nav.editor"></span></button>
+      <button data-page="queue"><i data-icon="queue"></i><span data-i18n="nav.queue"></span><span class="badge" id="queueBadge"></span></button>
+      <button data-page="settings"><i data-icon="settings"></i><span data-i18n="nav.settings"></span></button>
+      <button data-page="log"><i data-icon="log"></i><span data-i18n="nav.log"></span></button>
+      <button data-page="about"><i data-icon="info"></i><span data-i18n="nav.about"></span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="hwchip" id="hwchip">
+        <span class="dot" id="hwDotGpu"></span><b id="hwGpu">…</b>
+        <span class="dot on" id="hwDotCpu"></span><b id="hwCpu">…</b>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ======================================================== CONVERT -->
+    <section class="page" id="page-convert">
+      <div class="page-head">
+        <h1 data-i18n="convert.title"></h1>
+      </div>
+      <div class="page-body convert-page-body">
+        <div class="convert-layout">
+          <div class="filelist-wrap">
+            <div class="toolbar">
+              <button class="btn" id="btnAddFiles"><i data-icon="filePlus"></i><span data-i18n="convert.addFiles"></span></button>
+              <button class="btn" id="btnAddFolder"><i data-icon="folderPlus"></i><span data-i18n="convert.addFolder"></span></button>
+              <label class="check"><input type="checkbox" id="chkSubfolders"><span data-i18n="convert.subfolders"></span></label>
+              <span class="spacer"></span>
+              <button class="btn ghost" id="btnToEditor"><i data-icon="join"></i><span data-i18n="convert.toEditor"></span></button>
+              <button class="btn ghost danger icon" id="btnClearList" data-tip="convert.clear"><i data-icon="trash"></i></button>
+            </div>
+            <div class="panel filelist" id="filelist">
+              <div class="drop-empty" id="dropEmpty">
+                <i data-icon="drop"></i>
+                <strong data-i18n="convert.dropTitle"></strong>
+                <span data-i18n="convert.dropHint"></span>
+              </div>
+              <table class="files" id="filesTable" hidden>
+                <thead><tr>
+                  <th data-i18n="col.name"></th><th data-i18n="col.duration"></th><th data-i18n="col.video"></th>
+                  <th data-i18n="col.audio"></th><th data-i18n="col.size"></th><th></th>
+                </tr></thead>
+                <tbody id="filesBody"></tbody>
+              </table>
+            </div>
+            <div class="filelist-foot"><span id="fileSummary"></span><span id="probeState"></span></div>
+          </div>
+          <div class="settings-col">
+            <div class="panel" id="convertProfile"></div>
+            <div class="go">
+              <button class="btn primary big wide" id="btnConvert"><i data-icon="play"></i><span id="btnConvertLabel"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= EDITOR -->
+    <section class="page" id="page-editor">
+      <div class="page-head">
+        <h1 data-i18n="editor.title"></h1>
+        <button class="btn" id="edAddClip"><i data-icon="filePlus"></i><span data-i18n="editor.addClip"></span></button>
+        <button class="btn ghost danger" id="edClear"><i data-icon="trash"></i><span data-i18n="editor.clear"></span></button>
+      </div>
+      <div class="page-body editor-page-body">
+        <div class="editor-layout">
+          <div class="editor-main">
+            <div class="viewer" id="viewer">
+              <video id="video" preload="auto"></video>
+              <div class="clipname" id="clipName" hidden></div>
+              <div class="veil" id="viewerVeil">
+                <i data-icon="film"></i>
+                <div id="veilText" data-i18n="editor.empty"></div>
+                <div class="bar" id="veilBar" hidden><i></i></div>
+              </div>
+            </div>
+            <div class="transport">
+              <button class="btn icon ghost" id="tpStart" data-tip="editor.tpStart"><i data-icon="skipBack"></i></button>
+              <button class="btn icon ghost" id="tpBack10" data-tip="editor.tpBack10"><i data-icon="rewind"></i></button>
+              <button class="btn icon ghost" id="tpPrevFrame" data-tip="editor.tpPrevFrame"><i data-icon="frameBack"></i></button>
+              <button class="btn icon" id="tpPlay" data-tip="editor.tpPlay"><i data-icon="play"></i></button>
+              <button class="btn icon ghost" id="tpNextFrame" data-tip="editor.tpNextFrame"><i data-icon="frameFwd"></i></button>
+              <button class="btn icon ghost" id="tpFwd10" data-tip="editor.tpFwd10"><i data-icon="forward"></i></button>
+              <button class="btn icon ghost" id="tpEnd" data-tip="editor.tpEnd"><i data-icon="skipFwd"></i></button>
+              <span class="tc" id="tcNow">00:00:00.000 <small>/ 00:00:00.000</small></span>
+              <span class="spacer"></span>
+              <i data-icon="volume" style="color:var(--muted)"></i>
+              <input type="range" id="volume" min="0" max="1" step="0.05" value="0.8" style="width:110px;accent-color:var(--amber)">
+            </div>
+            <div class="edit-tools">
+              <button class="btn" id="edIn"><span data-i18n="editor.markIn"></span><kbd>I</kbd></button>
+              <button class="btn" id="edOut"><span data-i18n="editor.markOut"></span><kbd>O</kbd></button>
+              <button class="btn" id="edClearMarks" data-i18n="editor.clearMarks"></button>
+              <span class="sep"></span>
+              <button class="btn" id="edTrim"><i data-icon="trim"></i><span data-i18n="editor.trim"></span></button>
+              <button class="btn" id="edTrimStart"><i data-icon="cutStart"></i><span data-i18n="editor.trimStart"></span></button>
+              <button class="btn" id="edTrimEnd"><i data-icon="cutEnd"></i><span data-i18n="editor.trimEnd"></span></button>
+              <button class="btn" id="edSplit"><i data-icon="split"></i><span data-i18n="editor.split"></span><kbd>S</kbd></button>
+              <button class="btn" id="edCut"><i data-icon="scissors"></i><span data-i18n="editor.cut"></span><kbd>X</kbd></button>
+              <span class="sep"></span>
+              <button class="btn" id="edDelete"><i data-icon="trash"></i><span data-i18n="editor.deleteSeg"></span></button>
+              <button class="btn icon" id="edLeft" data-tip="editor.moveLeft"><i data-icon="left"></i></button>
+              <button class="btn icon" id="edRight" data-tip="editor.moveRight"><i data-icon="right"></i></button>
+              <span class="sep"></span>
+              <button class="btn icon" id="edUndo" data-tip="editor.undo"><i data-icon="undo"></i></button>
+              <button class="btn icon" id="edRedo" data-tip="editor.redo"><i data-icon="redo"></i></button>
+            </div>
+            <div class="timeline" id="timeline">
+              <div class="ruler" id="ruler"></div>
+              <div class="track" id="track">
+                <div class="selection" id="tlSel"></div>
+                <div class="playhead" id="playhead"></div>
+              </div>
+              <div class="tl-info" id="tlInfo"></div>
+            </div>
+            <div class="panel seglist"><table><thead><tr>
+              <th>#</th><th data-i18n="editor.colSource"></th><th data-i18n="editor.colIn"></th><th data-i18n="editor.colOut"></th><th data-i18n="editor.colLen"></th>
+            </tr></thead><tbody id="segBody"></tbody></table></div>
+          </div>
+          <div class="editor-side">
+            <div class="panel">
+              <div class="section">
+                <h3 data-i18n="editor.export"></h3>
+                <div class="seg" id="edMode">
+                  <button data-v="encode" data-i18n="editor.modeEncode"></button>
+                  <button data-v="lossless" data-i18n="editor.modeLossless"></button>
+                </div>
+                <div class="hint" id="edModeHint"></div>
+                <div class="seg" id="edSplitOut">
+                  <button data-v="single" data-i18n="editor.outSingle"></button>
+                  <button data-v="each" data-i18n="editor.outEach"></button>
+                </div>
+                <label class="field"><span data-i18n="editor.target"></span>
+                  <div class="inline-input"><input type="text" id="edTarget"><button class="btn" id="edBrowse" data-i18n="common.browse"></button></div>
+                </label>
+              </div>
+              <div id="editorProfile"></div>
+            </div>
+            <button class="btn primary big wide" id="edExport"><i data-icon="export"></i><span data-i18n="editor.exportBtn"></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== QUEUE -->
+    <section class="page" id="page-queue">
+      <div class="page-head">
+        <h1 data-i18n="queue.title"></h1>
+        <button class="btn" id="qPauseAll"><i data-icon="pause"></i><span data-i18n="queue.pauseAll"></span></button>
+        <button class="btn ghost danger" id="qCancelAll"><i data-icon="stop"></i><span data-i18n="queue.cancelAll"></span></button>
+        <button class="btn ghost" id="qClear"><i data-icon="broom"></i><span data-i18n="queue.clearDone"></span></button>
+      </div>
+      <div class="page-body">
+        <div class="row" style="margin-bottom:12px">
+          <label class="field" style="flex:0 0 180px"><span data-i18n="set.parallel"></span><select id="qParallel"></select></label>
+          <label class="field" style="flex:0 0 260px"><span data-i18n="set.afterQueue"></span><select id="qAfter"></select></label>
+        </div>
+        <div class="jobs" id="jobs"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================= SETTINGS -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><h1 data-i18n="set.title"></h1></div>
+      <div class="page-body">
+        <div class="settings-grid" id="settingsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ LOG -->
+    <section class="page" id="page-log">
+      <div class="page-head">
+        <h1 data-i18n="log.title"></h1>
+        <button class="btn" id="logOpen"><i data-icon="external"></i><span data-i18n="log.open"></span></button>
+        <button class="btn" id="logSave"><i data-icon="save"></i><span data-i18n="log.saveAs"></span></button>
+        <button class="btn" id="logFolder"><i data-icon="folder"></i><span data-i18n="log.folder"></span></button>
+        <button class="btn ghost" id="logCopy"><i data-icon="copy"></i><span data-i18n="log.copy"></span></button>
+      </div>
+      <div class="page-body">
+        <div class="log-layout">
+          <div class="hint" id="logPath"></div>
+          <div class="logview" id="logView"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== ABOUT -->
+    <section class="page" id="page-about">
+      <div class="page-head"><h1 data-i18n="nav.about"></h1></div>
+      <div class="page-body"><div class="about" id="about"></div></div>
+    </section>
+  </main>
+
+  <footer class="status" id="status">
+    <span class="tally"></span>
+    <span id="statusText"></span>
+    <div class="bigbar"><i id="statusBar"></i></div>
+    <span class="pct" id="statusPct"></span>
+    <span id="statusEta" class="num"></span>
+    <button class="btn" id="statusPause"><i data-icon="pause"></i><span data-i18n="queue.pauseAll"></span></button>
+  </footer>
+</div>
+<div class="dragover-veil"></div>
+<div class="toasts" id="toasts"></div>
+
+<script src="../shared/formats.js"></script>
+<script src="../shared/i18n/de.js"></script>
+<script src="../shared/i18n/en.js"></script>
+<script src="../shared/i18n/zh.js"></script>
+<script src="../shared/i18n/hi.js"></script>
+<script src="../shared/i18n/es.js"></script>
+<script src="../shared/i18n/fr.js"></script>
+<script src="../shared/i18n/ar.js"></script>
+<script src="../shared/i18n/bn.js"></script>
+<script src="../shared/i18n/pt.js"></script>
+<script src="../shared/i18n/ru.js"></script>
+<script src="../shared/i18n/ur.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/util.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/convert.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/queue.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+{
+  "name": "videokonverter-5v7",
+  "productName": "Videokonverter (5 V7)",
+  "version": "7.0.0",
+  "description": "Videokonverter (5 V7) – Offline-Video-/Audiokonverter und Videoeditor mit Hardwarebeschleunigung",
+  "main": "src/main/main.js",
+  "author": "Videokonverter-Projekt",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run-tests.js",
+    "dist": "node scripts/build-win.js"
+  },
+  "devDependencies": {
+    "electron": "^44.10.2",
+    "electron-builder": "^26.18.0",
+    "pe-library": "^2.0.1",
+    "resedit": "^3.1.0"
+  },
+  "build": {
+    "appId": "app.videokonverter.v5v7",
+    "productName": "Videokonverter (5 V7)",
+    "copyright": "© 2026 Videokonverter-Projekt",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build-assets"
+    },
+    "files": [
+      "package.json",
+      "src/**/*",
+      "resources/icon.png",
+      "resources/icon.ico",
+      "resources/tray.png",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor/ffmpeg/bin",
+        "to": "bin",
+        "filter": [
+          "*.exe",
+          "*.dll"
+        ]
+      },
+      {
+        "from": "resources/bin",
+        "to": "bin",
+        "filter": [
+          "*.exe",
+          "*.dll"
+        ]
+      },
+      {
+        "from": "licenses",
+        "to": "licenses"
+      }
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "afterPack": "./scripts/after-pack.mjs",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico",
+      "signAndEditExecutable": false,
+      "executableName": "Videokonverter (5 V7)",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico",
+      "installerHeaderIcon": "resources/icon.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Videokonverter (5 V7)",
+      "uninstallDisplayName": "Videokonverter (5 V7)",
+      "artifactName": "Videokonverter-5V7-Setup-${version}-x64.${ext}",
+      "language": "1031",
+      "multiLanguageInstaller": true,
+      "installerLanguages": [
+        "de_DE",
+        "en_US",
+        "fr_FR",
+        "es_ES",
+        "pt_PT",
+        "ru_RU",
+        "zh_CN",
+        "ar"
+      ],
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true,
+      "license": "licenses/LICENSE-de.txt"
+    },
+    "publish": null
+  }
+}
