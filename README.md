@@ -1,92 +1,104 @@
-# Videokonverter (5 V7)
+<p align="center">
+  <img src="docs/images/symbol.png" width="128" height="128" alt="Videokonverter (5 V7)">
+</p>
 
-Offline-Video- und Audiokonverter mit Videoschnitt für Windows 11 (x64).
-Konvertiert zwischen allen gängigen Video-, Audio- und Containerformaten, nutzt NVIDIA-, AMD- und Intel-Grafikkarten, wo das schneller ist, und arbeitet ganze Ordner im Hintergrund ab.
-FFmpeg, alle Encoder und Schriftarten sind in der Installation enthalten, das Programm braucht keine Internetverbindung.
+<h1 align="center">Videokonverter (5 V7)</h1>
 
-![Konvertieren – dunkles Design](docs/images/konvertieren-dunkel.png)
+<p align="center">
+  <b>Offline video and audio converter with a video editor for Windows 11</b><br>
+  FFmpeg 9 · H.264, HEVC, AV1, VP9, APV and more · NVIDIA, AMD and Intel GPUs · batch queue · 11 UI languages · fully offline
+</p>
 
-<sub>Alle Screenshots stammen aus einer Testumgebung ohne Grafikkarte (daher „Keine GPU-Beschleunigung“ und die CPU-Angabe unten links). Die Demo-Videos sind synthetisch erzeugt.</sub>
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/License-GPL--3.0-blue"></a>
+  <img alt="Windows: 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
+  <img alt="Version: 7.0.0" src="https://img.shields.io/badge/Version-7.0.0-success">
+  <img alt="GPU: NVIDIA · AMD · Intel" src="https://img.shields.io/badge/GPU-NVIDIA%20%C2%B7%20AMD%20%C2%B7%20Intel-76B900">
+  <img alt="UI: 11 languages" src="https://img.shields.io/badge/UI-11%20languages-orange">
+</p>
 
-*[English summary below](#english-summary)*
+<p align="center"><b>English</b> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.hi.md">हिन्दी</a></p>
 
-## Inhalt
+Videokonverter converts between all common video, audio and container formats, cuts and joins clips, and works through whole folders in the background. It uses NVIDIA, AMD and Intel graphics cards wherever that is faster. FFmpeg, every encoder and all fonts ship with the installer, so the program needs no internet connection.
 
-- [Funktionen](#funktionen)
+![Convert page, dark theme](docs/images/en/convert-dark.png)
+
+<sub>All screenshots come from a test machine without a graphics card (hence “No GPU acceleration” and the CPU line at the bottom left). The demo videos are synthetic.</sub>
+
+## Contents
+
+- [Features](#features)
 - [Screenshots](#screenshots)
 - [Installation](#installation)
-- [Bedienung](#bedienung)
-- [Formate und Encoder](#formate-und-encoder)
-- [Hardwarebeschleunigung](#hardwarebeschleunigung)
-- [Aus dem Quellcode bauen](#aus-dem-quellcode-bauen)
-- [Aufbau](#aufbau)
-- [Technische Details](#technische-details)
+- [Usage](#usage)
+- [Formats and encoders](#formats-and-encoders)
+- [Hardware acceleration](#hardware-acceleration)
+- [Building from source](#building-from-source)
+- [Project structure](#project-structure)
+- [Technical details](#technical-details)
 - [Tests](#tests)
-- [Bekannte Einschränkungen](#bekannte-einschränkungen)
-- [Name und Versionen](#name-und-versionen)
-- [Lizenz](#lizenz)
+- [Known limitations](#known-limitations)
+- [Name and versions](#name-and-versions)
+- [License](#license)
 
-## Funktionen
+## Features
 
-| Bereich | Umfang |
+| Area | What it does |
 |---|---|
-| Video-Codecs | H.264/AVC, H.265/HEVC, AV1, APV, VP9, VP8, MPEG-4, MPEG-2, VC-1, WMV (WMV 9 / WMV 8), Stream-Kopie |
-| Audio-Codecs | AAC-LC, HE-AAC v1, HE-AAC v2, Opus, MP3, FLAC, PCM (16/24/32 Bit Float), Vorbis, AC-3, E-AC-3, ALAC, WMA (Import und Export), Stream-Kopie |
-| Container | MP4, M4A, MKV, WebM, MOV, 3GP, AVI, MPEG-TS, M2TS, OGG, WAV, FLAC, MP3, AAC (ADTS), ASF/WMV (und WMA) |
-| Video-Einstellungen | Codec, Container, Encoder, Auflösung (Vorgaben, Breite/Höhe, Original), Seitenverhältnis (Balken, Zuschneiden, Strecken), Bildrate mit CFR/VFR, Qualität automatisch (CRF/CQ) oder Bitrate manuell (CBR/VBR mit Maximum), Farbtiefe 8/10 Bit |
-| Audio-Einstellungen | Codec, Bitrate, Abtastrate, Bittiefe, Kanäle (Auto, Mono bis 7.1) mit encodergerechten Kanal-Layouts |
-| Arbeitsmodus | Automatisch (schnellster Weg), GPU oder CPU, jeweils „Schnellste“, „Ausgewogen“ oder „Beste Qualität“ |
-| Hardware | NVENC (H.264/HEVC, AV1 ab RTX 40), NVDEC/CUDA mit kompletter GPU-Pipeline, AMD AMF, Intel QSV, D3D11VA. Erkennung per Test-Encode, automatischer Rückfall auf die CPU |
-| Videoschnitt | Trimmen, Anfang/Ende kürzen, Teilen, Ausschneiden, Verbinden beliebig vieler Clips, Segmente verschieben und löschen, Rückgängig/Wiederholen, In/Out-Punkte, bildgenaue Vorschau mit Filmstreifen-Timeline. Export neu kodiert (bildgenau) oder verlustfrei (Stream-Kopie), als eine Datei oder je Segment |
-| Stapelverarbeitung | Mehrfachauswahl, Ordner mit Unterordnern (Ordnerstruktur wird im Ausgabeordner nachgebaut), Drag & Drop, Warteschlange mit Pause/Fortsetzen/Abbrechen/Reihenfolge, 1–8 parallele Aufträge, Wiederherstellung nach einem Neustart |
-| Hintergrundbetrieb | Weiterarbeiten im Infobereich, Standby-Sperre (Bildschirm darf ausgehen), EcoQoS-Drosselung für FFmpeg-Prozesse abgeschaltet, Prozesspriorität, Fortschritt in der Taskleiste, Benachrichtigungen, Aktion nach Abschluss (z. B. Herunterfahren) |
-| Voreinstellungen | Eigene Profile speichern, laden und löschen |
-| Protokoll | Debug-Protokoll als .txt pro Sitzung, im Programm einsehbar, über das Menü „Hilfe“ öffnen, speichern oder den Ordner öffnen |
-| Sprachen | Deutsch (Standard), Englisch, Mandarin, Hindi, Spanisch, Französisch, Arabisch, Bengali, Portugiesisch, Russisch, Urdu. Die Sprachliste ist in den Einstellungen standardmäßig eingeklappt |
-| Design | Dunkel, hell oder wie Windows |
+| Video codecs | H.264/AVC, H.265/HEVC, AV1, APV, VP9, VP8, MPEG-4, MPEG-2, VC-1, WMV (WMV 9 / WMV 8), stream copy |
+| Audio codecs | AAC-LC, HE-AAC v1, HE-AAC v2, Opus, MP3, FLAC, PCM (16/24/32-bit float), Vorbis, AC-3, E-AC-3, ALAC, WMA (import and export), stream copy |
+| Containers | MP4, M4A, MKV, WebM, MOV, 3GP, AVI, MPEG-TS, M2TS, OGG, WAV, FLAC, MP3, AAC (ADTS), ASF/WMV (and WMA) |
+| Video settings | Codec, container, encoder, resolution (presets, width/height, original), aspect ratio (black bars, crop, stretch), frame rate with CFR/VFR, automatic quality (CRF/CQ) or manual bitrate (CBR/VBR with maximum), 8/10-bit colour depth |
+| Audio settings | Codec, bitrate, sample rate, bit depth, channels (auto, mono up to 7.1) with channel layouts each encoder supports |
+| Working mode | Automatic (fastest path), GPU or CPU, each as “Fastest”, “Balanced” or “Best quality” |
+| Hardware | NVENC (H.264/HEVC, AV1 from RTX 40), NVDEC/CUDA with a full GPU pipeline, AMD AMF, Intel QSV, D3D11VA. Detected by a test encode, automatic fallback to the CPU |
+| Video editor | Trim, shorten start/end, split, cut out, join any number of clips, move and delete segments, undo/redo, in/out points, frame-accurate preview with a filmstrip timeline. Export re-encoded (frame-accurate) or lossless (stream copy), as one file or one file per segment |
+| Batch processing | Multiple selection, folders with sub-folders (the folder structure is rebuilt in the output folder), drag and drop, queue with pause/resume/cancel/reorder, 1–8 parallel jobs, restored after a restart |
+| Background operation | Keeps working from the notification area, prevents sleep (the screen may still turn off), EcoQoS throttling switched off for FFmpeg, process priority, taskbar progress, notifications, action when finished (e.g. shut down) |
+| Presets | Save, load and delete your own profiles |
+| Log | One debug log (.txt) per session, viewable in the program; open, save or show the folder from the “Help” menu |
+| Languages | German (default), English, Mandarin Chinese, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian, Urdu. The language list in the settings is collapsed by default |
+| Theme | Dark, light or same as Windows |
 
 ## Screenshots
 
 | | |
 |---|---|
-| ![Konvertieren – helles Design](docs/images/konvertieren-hell.png) | ![Videoschnitt](docs/images/videoschnitt.png) |
-| **Konvertieren** (helles Design): Dateien und Ordner, Profil mit Codec, Qualität, Auflösung, Bildrate und Audio | **Videoschnitt**: drei Segmente aus zwei Quellen, Filmstreifen-Timeline, Segmenttabelle, Export |
-| ![Warteschlange](docs/images/warteschlange.png) | ![Einstellungen](docs/images/einstellungen.png) |
-| **Warteschlange**: zwei parallele Aufträge mit Tempo, Restzeit und Encoder, Gesamtfortschritt unten | **Einstellungen**: Sprache, Design, Leistung, Hintergrundbetrieb und die erkannte Hardware |
-
-![Englische Oberfläche](docs/images/englisch.png)
-<sub>Die Oberfläche auf Englisch.</sub>
+| ![Convert page, light theme](docs/images/en/convert-light.png) | ![Video editor](docs/images/en/editor.png) |
+| **Convert** (light theme): files and folders, profile with codec, quality, resolution, frame rate and audio | **Video editor**: three segments from two sources, filmstrip timeline, segment table, export |
+| ![Queue](docs/images/en/queue.png) | ![Settings](docs/images/en/settings.png) |
+| **Queue**: two parallel jobs with speed, remaining time and encoder, overall progress at the bottom | **Settings**: language, theme, performance, background operation and the detected hardware |
 
 ## Installation
 
-1. Den Installer `Videokonverter-5V7-Setup-7.0.0-x64.exe` unter [Releases](../../releases) herunterladen, sofern dort einer bereitsteht, oder ihn [selbst bauen](#aus-dem-quellcode-bauen).
-2. Ausführen. Die Installation erfolgt ohne Administratorrechte für den aktuellen Benutzer (Ordner wählbar).
-3. Beim ersten Start prüft das Programm in wenigen Sekunden, welche Hardware-Encoder auf dem PC wirklich funktionieren.
+1. Download `Videokonverter-5V7-Setup-7.0.0-x64.exe` from the [latest release](https://github.com/MolNi1993/Videokonverter/releases/latest), or [build it yourself](#building-from-source).
+2. Run it. It installs for the current user without administrator rights; the folder can be changed.
+3. On first start the program spends a few seconds checking which hardware encoders really work on this PC.
 
-Voraussetzungen: Windows 11 x64. Eine Grafikkarte ist optional.
-Das Programm ist nicht digital signiert, daher zeigt Windows SmartScreen beim ersten Start eine Warnung („Weitere Informationen“ → „Trotzdem ausführen“).
+Requirements: Windows 11 x64. A graphics card is optional.
+The installer is not code-signed, so Windows SmartScreen shows a warning on first start (“More info” → “Run anyway”).
 
-Einstellungen, eigene Voreinstellungen, Warteschlange und Protokolle liegen in `%APPDATA%\Videokonverter (5 V7)`.
-Beim ersten Start einer neuen Version werden die Einstellungen der vorherigen Version übernommen.
+Settings, your presets, the queue and the logs live in `%APPDATA%\Videokonverter (5 V7)`.
+When a new version starts for the first time, it takes over the settings of the previous version.
 
-## Bedienung
+## Usage
 
-**Konvertieren.** Dateien oder Ordner hinzufügen (Schaltflächen, Menü „Datei“ oder Drag & Drop), Zielformat wählen, „Konvertieren“. Ohne Ausgabeordner landet das Ergebnis neben der Quelldatei, mit dem Zusatz `_konvertiert`. Unter „Arbeitsmodus“ nutzt „Automatisch“ für jeden Codec den schnellsten verfügbaren Weg: die Grafikkarte, wenn sie den Codec kodieren kann, sonst alle CPU-Kerne.
+**Convert.** Add files or folders (buttons, “File” menu or drag and drop), pick the target format, click “Convert”. Without an output folder the result is saved next to the source file with the suffix `_konvertiert` (changeable under “File name suffix”). Under “Working mode”, “Automatic (fastest)” uses the fastest path for each codec: the graphics card if it can encode that codec, otherwise all CPU cores.
 
-**Videoschnitt.** Clips hinzufügen, mit Leertaste abspielen, mit `I`/`O` In- und Out-Punkte setzen, `S` teilt am Abspielkopf, `X` schneidet den markierten Bereich aus, `Entf` löscht ein Segment. Pfeiltasten springen bildweise, mit Umschalt sekundenweise. Segmente lassen sich verschieben; alles ist rückgängig machbar, auch „Projekt leeren“. Beim Export „Neu kodieren“ schneidet bildgenau und bringt verschiedene Clips auf ein gemeinsames Format; „Verlustfrei“ schneidet an Schlüsselbildern ohne Qualitätsverlust.
+**Video editor.** Add clips, play with the space bar, set in and out points with `I`/`O`; `S` splits at the playhead, `X` cuts out the marked range, `Del` deletes a segment. Arrow keys step one frame, with Shift one second. Segments can be moved, and everything can be undone, including “Clear project”. On export, “Re-encode (frame-accurate)” cuts exactly and brings different clips to one common format; “Lossless (stream copy)” cuts at keyframes without any quality loss.
 
-**Warteschlange.** Jeder Auftrag zeigt Fortschritt, Tempo (× Echtzeit), Bilder pro Sekunde, Dauer, Restzeit, Encoder und Auflösung. Aufträge lassen sich einzeln oder alle pausieren, fortsetzen, abbrechen und neu ordnen. Ist „Neue Aufträge sofort starten“ ausgeschaltet, warten neue Aufträge, bis „Starten“ gedrückt wird. Beim Schließen des Fensters läuft die Warteschlange im Infobereich weiter.
+**Queue.** Every job shows progress, speed (× real time), frames per second, elapsed and remaining time, encoder and resolution. Jobs can be paused, resumed, cancelled and reordered one by one or all at once. If “Start new jobs immediately” is switched off, new jobs wait until you click “Start”. Closing the window keeps the queue running in the notification area.
 
-**Protokoll.** Jede Sitzung schreibt eine Protokolldatei mit allen FFmpeg-Befehlen, erkannter Hardware und Fehlerursachen. Sie bleibt auf dem eigenen PC; das Programm überträgt nichts. Das Protokoll enthält die Pfade der verarbeiteten Dateien. Wer es weitergibt, etwa für einen Fehlerbericht, sollte es vorher durchsehen.
+**Log.** Every session writes a log file with all FFmpeg commands, the detected hardware and the causes of errors. It stays on your PC; the program sends nothing anywhere. The log contains the paths of the processed files, so look through it before you share it, for example in a bug report.
 
-## Formate und Encoder
+## Formats and encoders
 
-| Codec | CPU-Encoder | GPU-Encoder |
+| Codec | CPU encoder | GPU encoder |
 |---|---|---|
 | H.264 | x264 | NVENC, AMF, QSV |
 | HEVC | x265 | NVENC, AMF, QSV |
-| AV1 | SVT-AV1 (Standard), libaom, rav1e | NVENC (ab RTX 40), AMF, QSV |
-| APV | liboapv (immer 10 Bit 4:2:2) | – |
+| AV1 | SVT-AV1 (default), libaom, rav1e | NVENC (RTX 40 and newer), AMF, QSV |
+| APV | liboapv (always 10-bit 4:2:2) | – |
 | VP9 | libvpx-vp9 | QSV |
 | VP8 | libvpx | – |
 | MPEG-4 Part 2 | mpeg4 | – |
@@ -94,136 +106,120 @@ Beim ersten Start einer neuen Version werden die Einstellungen der vorherigen Ve
 | VC-1 | Windows Media Foundation (`mfenc.exe`) | – |
 | WMV 9 / WMV 8 | Media Foundation / FFmpeg wmv2 | – |
 | HE-AAC v1/v2 | Fraunhofer FDK AAC (`heaacenc.exe`) | – |
-| übrige Audio-Codecs | FFmpeg (aac, libopus, libmp3lame, flac, pcm, libvorbis, ac3, eac3, alac, wmav2) | – |
+| Other audio codecs | FFmpeg (aac, libopus, libmp3lame, flac, pcm, libvorbis, ac3, eac3, alac, wmav2) | – |
 
-Das Profil bietet nur Kombinationen an, die der gewählte Container speichern kann. Bittiefen, Kanalzahlen und Abtastraten, die ein Format nicht kann, werden nicht angeboten oder mit einem Hinweis korrigiert.
+The profile only offers combinations the chosen container can store. Bit depths, channel counts and sample rates a format cannot hold are not offered, or are corrected with a note.
 
-## Hardwarebeschleunigung
+## Hardware acceleration
 
-- **Erkennung:** Beim ersten Start (und über „Hilfe → Hardware erneut erkennen“) kodiert das Programm mit jedem Hardware-Encoder ein winziges Testbild. Angeboten wird nur, was dabei wirklich funktioniert hat – unabhängig von Treiberstand, Grafikkartengeneration oder Sitzungslimits. Das Ergebnis wird zwischengespeichert.
-- **Komplette GPU-Pipeline (NVIDIA):** Für einzelne Dateien mit einfachen Filtern laufen Dekodieren (NVDEC), Skalieren (`scale_cuda`), Drehen (`transpose_cuda`) und Kodieren (NVENC) vollständig auf der Grafikkarte, ohne Umweg über den Arbeitsspeicher.
-- **Hybrid:** AV1 auf einer RTX 30 wird mit NVDEC dekodiert und mit SVT-AV1 auf allen CPU-Kernen kodiert (Ampere kann AV1 dekodieren, aber nicht kodieren).
-- **Rückfall:** Scheitert ein Hardware-Encoder während eines Auftrags, wiederholt das Programm den Auftrag automatisch auf der CPU und vermerkt das im Auftrag.
+- **Detection:** On first start (and via “Help → Detect hardware again”) the program encodes a tiny test image with every hardware encoder. Only what actually worked is offered, whatever the driver version, GPU generation or session limits. The result is cached.
+- **Full GPU pipeline (NVIDIA):** For single files with simple filters, decoding (NVDEC), scaling (`scale_cuda`), rotation (`transpose_cuda`) and encoding (NVENC) all run on the graphics card without a detour through system memory.
+- **Hybrid:** AV1 on an RTX 30 card is decoded with NVDEC and encoded with SVT-AV1 on all CPU cores (Ampere can decode AV1 but not encode it).
+- **Fallback:** If a hardware encoder fails during a job, the program repeats the job on the CPU automatically and notes this in the job.
 
-## Aus dem Quellcode bauen
+## Building from source
 
-Voraussetzungen: Node.js 20 oder neuer, 7-Zip (`7z`) für den FFmpeg-Download, optional MinGW-w64 für die Hilfsprogramme.
+Requirements: Node.js 20 or newer, 7-Zip (`7z`) for the FFmpeg download, optionally MinGW-w64 for the helper programs.
 
 ```bash
 npm install
-node scripts/fetch-ffmpeg.js        # FFmpeg 9.0.2 full_build-shared (gyan.dev) nach vendor/ffmpeg, mit SHA-256-Prüfung
-bash native/build.sh                # optional: Hilfsprogramme neu bauen (fertige .exe liegen in resources/bin)
-node scripts/render-icon.js         # optional: Programmsymbol neu rendern
+node scripts/fetch-ffmpeg.js        # FFmpeg 9.0.2 full_build-shared (gyan.dev) into vendor/ffmpeg, SHA-256 checked
+bash native/build.sh                # optional: rebuild the helper programs (prebuilt .exe files are in resources/bin)
+node scripts/render-icon.js         # optional: re-render the program icon
 npm run dist                        # → dist/Videokonverter-5V7-Setup-7.0.0-x64.exe
-npm start                           # Entwicklungsstart
+npm start                           # development start
 ```
 
-Der Installer lässt sich unter Windows oder per Cross-Build unter Linux erzeugen.
+The installer can be built on Windows or cross-built on Linux.
 
-> **Wichtig beim Start aus dem Quellcode:** Das Programm erwartet FFmpeg 9.x. Ältere Versionen behandeln `-enc_time_base:v demux` anders – mit FFmpeg 6.1 werden bei „Bildrate: Original“ massenhaft Bilder dupliziert. Der fertige Installer bringt FFmpeg 9.0.2 mit und ist davon nicht betroffen. Mit `VK_BIN_DIR=<ordner>` lässt sich ein anderer FFmpeg-Ordner vorgeben.
+> **Important when running from source:** the program expects FFmpeg 9.x. Older versions treat `-enc_time_base:v demux` differently – with FFmpeg 6.1, “Frame rate: Original” duplicates huge numbers of frames. The installer ships FFmpeg 9.0.2 and is not affected. `VK_BIN_DIR=<folder>` points the program to a different FFmpeg folder.
 
-## Aufbau
+## Project structure
 
 ```
-src/main/          Electron-Hauptprozess
-  main.js          Fenster, Menü, Infobereich, Standby-Sperre, IPC
-  cmdbuilder.js    erzeugt die FFmpeg-/Hilfsprogramm-Pipelines (Kern der Konvertierung)
-  queue.js         Warteschlange, Fortschritt, Pause, Watchdog, CPU-Rückfall
-  caps.js          Hardware-/Encoder-Erkennung per Test-Encode
-  probe.js         FFprobe-Analyse, Ordner-Scan
-  tools.js         Vorschau-Proxys, Timeline-Miniaturen, Encoder-Selbsttest
-  settings.js      Einstellungen, Übernahme aus Vorversionen
-  logger.js        Debug-Protokoll
-src/renderer/      Oberfläche (HTML/CSS/JavaScript ohne Framework, Schrift Barlow)
-src/shared/        Codec-/Container-Definitionen (formats.js), Übersetzungen (i18n/*.js)
-native/            eigene Hilfsprogramme (C/C++)
-  heaacenc.c       HE-AAC v1/v2 über libfdk-aac
-  mfenc.cpp        VC-1 / WMV 9 über Windows Media Foundation
-  procctl.c        Prozesse anhalten/fortsetzen, EcoQoS aus, Priorität
-resources/         Symbole, kompilierte Hilfsprogramme (resources/bin)
-third_party/       Header, Importbibliothek und DLL von fdk-aac (für native/build.sh)
-scripts/           FFmpeg-Download, Installer-Build, EXE-Metadaten, Symbol
-licenses/          Lizenztexte, die mit installiert werden
-test/              automatische Tests
-docs/              Technikbeschreibung, Screenshots
+src/main/          Electron main process
+  main.js          window, menu, notification area, sleep prevention, IPC
+  cmdbuilder.js    builds the FFmpeg/helper pipelines (the core of the conversion)
+  queue.js         queue, progress, pause, watchdog, CPU fallback
+  caps.js          hardware/encoder detection by test encode
+  probe.js         FFprobe analysis, folder scan
+  tools.js         preview proxies, timeline thumbnails, encoder self-test
+  settings.js      settings, takeover from previous versions
+  logger.js        debug log
+src/renderer/      user interface (HTML/CSS/JavaScript without a framework, Barlow font)
+src/shared/        codec/container definitions (formats.js), translations (i18n/*.js)
+native/            own helper programs (C/C++)
+  heaacenc.c       HE-AAC v1/v2 via libfdk-aac
+  mfenc.cpp        VC-1 / WMV 9 via Windows Media Foundation
+  procctl.c        suspend/resume processes, EcoQoS off, priority
+resources/         icons, compiled helper programs (resources/bin)
+third_party/       fdk-aac headers, import library and DLL (for native/build.sh)
+scripts/           FFmpeg download, installer build, EXE metadata, icon
+licenses/          license texts that are installed with the program
+test/              automated tests
+docs/              technical notes, screenshots
 ```
 
-Rund 5 000 Zeilen JavaScript und C/C++ (ohne Übersetzungen), keine Laufzeitabhängigkeiten außer Electron.
+About 5,000 lines of JavaScript and C/C++ (not counting translations), no runtime dependencies apart from Electron.
 
-## Technische Details
+## Technical details
 
-Kurzfassung – die ausführliche Beschreibung aller Entscheidungen steht in [docs/TECHNIK.md](docs/TECHNIK.md).
+Short version – every decision is explained in detail in [docs/TECHNIK.md](docs/TECHNIK.md) (German).
 
-- **Ein Plan pro Auftrag.** `cmdbuilder.js` übersetzt Quelle (FFprobe-Daten), Profil und erkannte Hardware in einen Plan aus einer oder mehreren Stufen: FFmpeg direkt, oder FFmpeg → `heaacenc` (HE-AAC) bzw. FFmpeg → `mfenc` (VC-1/WMV 9) → FFmpeg (Muxen). Jeder Befehl steht vollständig im Protokoll.
-- **Variable Bildraten.** Bei „Bildrate: Original“ behält der Encoder die Zeitbasis der Quelle (`-enc_time_base:v demux`), sodass kein Bild verloren geht. MPEG-4 Part 2 bekommt eine zulässige Zeitbasis (größter Teiler ≤ 65535, z. B. 1/45000 bei TS-Quellen). x265 und SVT-AV1 erhalten die echte Durchschnittsbildrate als Hinweis für die Bitratensteuerung.
-- **Qualitätswert 0 = verlustfrei.** x264 wählt dann selbst das Profil High 4:4:4 Predictive; SVT-AV1, libaom und VP9 laufen im echten Lossless-Modus mit den Einstellungen, die bitgenaue Ergebnisse liefern (10-Bit-SVT-AV1 nur mit Schlüsselbildern). Die Oberfläche zeigt an, ob das Ergebnis bitgenau ist.
-- **Konstante Bitrate.** x264 mit Fülldaten (`filler=1`, in TS `nal-hrd=cbr`), NVENC `-cbr_padding 1`, AMF `-filler_data 1`. Encoder ohne Fülldaten behandeln CBR als Obergrenze; die Oberfläche weist darauf hin.
-- **Kanal-Layouts.** Statt `-ac` (das immer FFmpegs Standard-Layout erzwingt) wird je Encoder ein unterstütztes Layout gesetzt. „Auto“ behält das Quell-Layout oder wählt das kleinste unterstützte Layout ohne Kanalverlust. Jede Änderung steht in den Auftragsdetails, z. B. „7.1 → 5.1“.
-- **Threads.** Encoder bekommen nur Thread-Zahlen, die sie verarbeiten (x264/x265 wählen selbst, APV ≤ 32, VP8/MPEG ≤ 16).
-- **Pause und Hintergrund.** Pausieren hält FFmpeg-Prozesse über `NtSuspendProcess` an (`procctl.exe`). EcoQoS wird für FFmpeg abgeschaltet, damit Windows die Kodierung im Hintergrund nicht drosselt. Ein Watchdog erkennt hängende Prozesse und offene Ausgabekanäle.
-- **Drehung.** Hochkant-Handyvideos mit Drehungs-Markierung werden in CPU- und GPU-Pfad korrekt gedreht.
+- **One plan per job.** `cmdbuilder.js` turns the source (FFprobe data), the profile and the detected hardware into a plan of one or more stages: FFmpeg alone, or FFmpeg → `heaacenc` (HE-AAC), or FFmpeg → `mfenc` (VC-1/WMV 9) → FFmpeg (muxing). Every command is written to the log in full.
+- **Variable frame rates.** With “Frame rate: Original” the encoder keeps the time base of the source (`-enc_time_base:v demux`), so no frame is lost. MPEG-4 Part 2 gets a valid time base (largest divisor ≤ 65535, e.g. 1/45000 for TS sources). x265 and SVT-AV1 receive the real average frame rate as a hint for rate control.
+- **Quality value 0 = lossless.** x264 then picks the High 4:4:4 Predictive profile itself; SVT-AV1, libaom and VP9 run in true lossless mode with the settings that give bit-exact results (10-bit SVT-AV1 with keyframes only). The interface shows whether the result is bit-exact.
+- **Constant bitrate.** x264 with filler data (`filler=1`, `nal-hrd=cbr` in TS), NVENC `-cbr_padding 1`, AMF `-filler_data 1`. Encoders without filler data treat CBR as a ceiling; the interface points this out.
+- **Channel layouts.** Instead of `-ac` (which always forces FFmpeg's default layout), each encoder gets a layout it supports. “Auto” keeps the source layout or picks the smallest supported layout that loses no channel. Every change appears in the job details, e.g. “7.1 → 5.1”.
+- **Threads.** Encoders only get thread counts they can handle (x264/x265 choose themselves, APV ≤ 32, VP8/MPEG ≤ 16).
+- **Pause and background.** Pausing suspends FFmpeg processes via `NtSuspendProcess` (`procctl.exe`). EcoQoS is switched off for FFmpeg so that Windows does not throttle encoding in the background. A watchdog detects hung processes and output pipes that stay open.
+- **Rotation.** Portrait phone videos with a rotation flag are rotated correctly in both the CPU and the GPU path.
 
 ## Tests
 
 ```bash
-node test/run-tests.js              # 97 echte Konvertierungen: alle Codec/Container-Paare, Schnitt, Verbinden, HE-AAC …
-node test/check-i18n.js             # Vollständigkeit aller 11 Sprachen
-node test/gpu-args-test.js <video>  # GPU-/Media-Foundation-Befehle gegen den FFmpeg-Parser prüfen
-node test/regression-f010-channels.js [<7.1-Quelle>]   # alle Audio-Encoder × Layouts Mono…7.1 × Kanalwahl
-xvfb-run node test/ui-hints-v7.js   # Hinweise und Kanalauswahl in der echten Oberfläche
-xvfb-run node test/ui-quality0.js   # Hinweise bei Qualitätswert 0
-xvfb-run node test/ui-screens.js    # Oberfläche starten und Screenshots erzeugen
+node test/run-tests.js              # 97 real conversions: all codec/container pairs, cutting, joining, HE-AAC …
+node test/check-i18n.js             # completeness of all 11 languages
+node test/gpu-args-test.js <video>  # check GPU/Media Foundation commands against the FFmpeg parser
+node test/regression-f010-channels.js [<7.1 source>]   # all audio encoders × layouts mono…7.1 × channel choice
+xvfb-run node test/ui-hints-v7.js   # hints and channel selection in the real interface
+xvfb-run node test/ui-quality0.js   # hints for quality value 0
+xvfb-run node test/ui-screens.js    # start the interface and take screenshots
 ```
 
-`run-tests.js` erzeugt alle Testmedien selbst mit FFmpeg. Die Tests verwenden FFmpeg aus dem `PATH` oder aus `VK_BIN_DIR`; die Ergebnisse gelten für FFmpeg 9.
+`run-tests.js` creates all test media itself with FFmpeg. The tests use FFmpeg from `PATH` or from `VK_BIN_DIR`; results apply to FFmpeg 9.
 
-Die Regressionstests `regression-f001-f002.js` bis `regression-f008-cbr.js` sowie `ui-v7.js` und `ui-progress-f001.js` prüfen behobene Fehler (siehe [CHANGELOG](CHANGELOG.md)). Sie erwarten die Referenzdateien der damaligen Fehlerberichte als Argument; diese Dateien sind nicht Teil des Repositorys. Mit eigenen Videos ähnlicher Art (z. B. VFR-Aufnahme, 10-Bit-Quelle, 60-Sekunden-Referenz) lassen sie sich trotzdem ausführen.
+The regression tests `regression-f001-f002.js` to `regression-f008-cbr.js` as well as `ui-v7.js` and `ui-progress-f001.js` check fixed bugs (see the [changelog](CHANGELOG.md)). They expect the reference files of the original bug reports as arguments; those files are not part of the repository. They can still be run with your own videos of a similar kind (e.g. a VFR recording, a 10-bit source, a 60-second reference).
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- **Arabisch und Urdu:** In der Dateiliste stehen Auflösungen und Einheiten durch die Rechts-nach-links-Darstellung in falscher Reihenfolge (z. B. „1080×1920“ statt „1920×1080“, „MB 232.6“).
-- **libaom in 10 Bit:** Qualitätswert 0 ist nicht zuverlässig bitgenau. Die Oberfläche warnt und empfiehlt SVT-AV1 (Standard-Encoder für AV1) oder 8 Bit.
-- **CBR ohne Fülldaten:** SVT-AV1, VP8, VP9, WMV 8, libaom, rav1e und APV halten eine konstante Bitrate nur als Obergrenze ein.
-- **AMD AMF und Intel QSV** sind implementiert, wurden aber nur gegen den FFmpeg-Parser geprüft, nicht auf echter AMD- oder Intel-Hardware.
-- **Verlustfreier Schnitt** schneidet an Schlüsselbildern; für bildgenaue Schnitte „Neu kodieren“ wählen.
-- **Untertitel** werden nur in MKV übernommen (andere Container unterstützen nicht alle Untertitelformate).
-- **HE-AAC aus Mono-Quellen:** Wegen der impliziten SBR/PS-Signalisierung (für ADTS nötig) melden manche Decoder, auch FFmpeg, die Datei als Stereo; der Inhalt bleibt Mono.
-- **Nur Windows:** Das Programm läuft unter Linux zu Testzwecken, ausgeliefert und unterstützt wird nur Windows x64.
+- **Arabic and Urdu:** because of right-to-left rendering, resolutions and units in the file list appear in the wrong order (e.g. “1080×1920” instead of “1920×1080”, “MB 232.6”).
+- **libaom in 10-bit:** quality value 0 is not reliably bit-exact. The interface warns and recommends SVT-AV1 (the default AV1 encoder) or 8-bit.
+- **CBR without filler data:** SVT-AV1, VP8, VP9, WMV 8, libaom, rav1e and APV only keep a constant bitrate as a ceiling.
+- **AMD AMF and Intel QSV** are implemented but were only checked against the FFmpeg parser, not on real AMD or Intel hardware.
+- **Lossless cutting** cuts at keyframes; choose “Re-encode” for frame-accurate cuts.
+- **Subtitles** are only carried over into MKV (other containers do not support every subtitle format).
+- **HE-AAC from mono sources:** because of implicit SBR/PS signalling (needed for ADTS), some decoders, FFmpeg included, report the file as stereo; the content stays mono.
+- **Windows only:** the program runs on Linux for testing, but only Windows x64 is released and supported.
 
-## Name und Versionen
+## Name and versions
 
-„5“ ist die interne Nummer des Programms (das fünfte einer Reihe von Windows-11-Programmen), die Zahl nach „V“ die Programmversion: **5 V7** = Programm 5, Version 7 (technische Versionsnummer 7.0.0).
-Jede Version installiert sich unter eigenem Namen neben der vorherigen und übernimmt deren Einstellungen.
+“5” is the internal number of the program (the fifth in a series of Windows 11 programs), the number after “V” is the program version: **5 V7** = program 5, version 7 (technical version number 7.0.0).
+Each version installs under its own name next to the previous one and takes over its settings.
 
-Alle Änderungen von V1 bis V7 stehen im [CHANGELOG](CHANGELOG.md).
+All changes from V1 to V7 are listed in the [changelog](CHANGELOG.md).
 
-## Lizenz
+## License
 
-Videokonverter steht unter der **GNU General Public License v3.0 oder neuer** ([LICENSE](LICENSE)).
+Videokonverter is licensed under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)).
 
-Mitgelieferte Komponenten von Dritten (Lizenztexte in [licenses/](licenses/)):
+Bundled third-party components (license texts in [licenses/](licenses/)):
 
-| Komponente | Lizenz |
+| Component | License |
 |---|---|
-| FFmpeg 9.0.2 (gyan.dev full_build-shared, mit x264, x265, SVT-AV1, libvpx, libaom, rav1e, libopus, libvorbis, LAME, liboapv u. a.) | GPL-3.0 |
-| Fraunhofer FDK AAC (`libfdk-aac-2.dll`, nur von `heaacenc.exe` genutzt) | Fraunhofer-FDK-AAC-Lizenz, ohne Patentrechte |
-| Electron / Chromium | MIT bzw. Chromium-Lizenzen |
-| Schrift Barlow | SIL Open Font License 1.1 |
+| FFmpeg 9.0.2 (gyan.dev full_build-shared, with x264, x265, SVT-AV1, libvpx, libaom, rav1e, libopus, libvorbis, LAME, liboapv and more) | GPL-3.0 |
+| Fraunhofer FDK AAC (`libfdk-aac-2.dll`, used only by `heaacenc.exe`) | Fraunhofer FDK AAC license, no patent rights |
+| Electron / Chromium | MIT and Chromium licenses |
+| Barlow font | SIL Open Font License 1.1 |
 
-VC-1 und WMV 9 nutzen die in Windows eingebauten Media-Foundation-Encoder; es werden keine Microsoft-Dateien mitgeliefert.
-
----
-
-## English summary
-
-**Videokonverter (5 V7)** is an offline video/audio converter and video editor for Windows 11 x64, built with Electron and a bundled FFmpeg 9.0.2.
-
-- **Formats:** H.264, HEVC, AV1, APV, VP9, VP8, MPEG-4, MPEG-2, VC-1, WMV video; AAC-LC, HE-AAC v1/v2, Opus, MP3, FLAC, PCM, Vorbis, AC-3, E-AC-3, ALAC, WMA audio; MP4, M4A, MKV, WebM, MOV, 3GP, AVI, TS, M2TS, OGG, WAV, FLAC, MP3, AAC, ASF/WMV containers.
-- **Hardware acceleration:** NVENC/NVDEC with a full CUDA pipeline, AMD AMF, Intel QSV and D3D11VA. Every hardware encoder is verified with a test encode; failed jobs fall back to the CPU automatically.
-- **Editor:** trim, split, cut, join any number of clips, undo/redo, frame-accurate preview with a filmstrip timeline; frame-accurate re-encode or lossless stream-copy export.
-- **Batch:** folders with sub-folders, a queue with pause/resume/reorder, 1–8 parallel jobs, background operation from the system tray, sleep prevention, EcoQoS disabled for FFmpeg.
-- **UI languages:** German (default), English, Mandarin, Hindi, Spanish, French, Arabic, Bengali, Portuguese, Russian, Urdu.
-- **Debug log:** one .txt per session, viewable in the app. It stays local; nothing is sent anywhere.
-
-Build: `npm install`, `node scripts/fetch-ffmpeg.js`, `npm run dist`. Running from source requires FFmpeg 9.x (FFmpeg 6.1 duplicates frames with `-enc_time_base:v demux`).
-Technical notes (German): [docs/TECHNIK.md](docs/TECHNIK.md). License: GPL-3.0-or-later.
+VC-1 and WMV 9 use the Media Foundation encoders built into Windows; no Microsoft files are shipped.
