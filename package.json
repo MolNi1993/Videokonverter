@@ -1,8 +1,8 @@
 {
-  "name": "videokonverter-5v7",
-  "productName": "Videokonverter (5 V7)",
-  "version": "7.0.0",
-  "description": "Videokonverter (5 V7) – Offline-Video-/Audiokonverter und Videoeditor mit Hardwarebeschleunigung",
+  "name": "videokonverter",
+  "productName": "Videokonverter",
+  "version": "8.0.0",
+  "description": "Offline video and audio converter with a video editor, hardware acceleration and optional remote access from an Android phone",
   "main": "src/main/main.js",
   "author": "Videokonverter-Projekt",
   "license": "GPL-3.0-or-later",
@@ -19,8 +19,8 @@
     "resedit": "^3.1.0"
   },
   "build": {
-    "appId": "app.videokonverter.v5v7",
-    "productName": "Videokonverter (5 V7)",
+    "appId": "app.videokonverter",
+    "productName": "Videokonverter",
     "copyright": "© 2026 Videokonverter-Projekt",
     "directories": {
       "output": "dist",
@@ -32,6 +32,8 @@
       "resources/icon.png",
       "resources/icon.ico",
       "resources/tray.png",
+      "!node_modules/qrcode-generator/{experiment,test}",
+      "!node_modules/qrcode-generator/dist/*_{SJIS,UTF8}.*",
       "!**/*.map"
     ],
     "extraResources": [
@@ -70,7 +72,7 @@
       ],
       "icon": "resources/icon.ico",
       "signAndEditExecutable": false,
-      "executableName": "Videokonverter (5 V7)",
+      "executableName": "Videokonverter",
       "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {
@@ -83,10 +85,10 @@
       "installerHeaderIcon": "resources/icon.ico",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Videokonverter (5 V7)",
-      "uninstallDisplayName": "Videokonverter (5 V7)",
-      "artifactName": "Videokonverter-5V7-Setup-${version}-x64.${ext}",
-      "language": "1031",
+      "shortcutName": "Videokonverter",
+      "uninstallDisplayName": "Videokonverter",
+      "artifactName": "Videokonverter-v${version}-Setup.${ext}",
+      "language": "1033",
       "multiLanguageInstaller": true,
       "installerLanguages": [
         "de_DE",
@@ -100,8 +102,11 @@
       ],
       "deleteAppDataOnUninstall": false,
       "runAfterFinish": true,
-      "license": "licenses/LICENSE-de.txt"
+      "include": "build-assets/installer.nsh"
     },
     "publish": null
+  },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
   }
 }

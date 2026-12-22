@@ -1,25 +1,37 @@
 <p align="center">
-  <img src="docs/images/symbol.png" width="128" height="128" alt="Videokonverter (5 V7)">
+  <img src="docs/icon.png" width="112" alt="App-Symbol von Videokonverter">
 </p>
 
-<h1 align="center">Videokonverter (5 V7)</h1>
+<h1 align="center">Videokonverter</h1>
 
 <p align="center">
   <b>Offline-Video- und Audiokonverter mit Videoschnitt für Windows 11</b><br>
-  FFmpeg 9 · H.264, HEVC, AV1, VP9, APV u. v. m. · NVIDIA-, AMD- und Intel-Grafikkarten · Stapelverarbeitung · 11 Sprachen · komplett offline
+  FFmpeg 9 · H.264, HEVC, AV1, VP9, APV u. v. m. · NVIDIA-, AMD- und Intel-Grafikkarten · Stapelverarbeitung · Fernzugriff per Handy · 11 Sprachen · keine Cloud
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="Lizenz: GPL-3.0" src="https://img.shields.io/badge/Lizenz-GPL--3.0-blue"></a>
-  <img alt="Windows: 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
-  <img alt="Version: 7.0.0" src="https://img.shields.io/badge/Version-7.0.0-success">
-  <img alt="GPU: NVIDIA · AMD · Intel" src="https://img.shields.io/badge/GPU-NVIDIA%20%C2%B7%20AMD%20%C2%B7%20Intel-76B900">
-  <img alt="Oberfläche: 11 Sprachen" src="https://img.shields.io/badge/Oberfl%C3%A4che-11%20Sprachen-orange">
+  <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue"></a>
+  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
+  <a href="../../releases/latest"><img alt="Version 8.0.0" src="https://img.shields.io/badge/Version-8.0.0-success"></a>
+  <img alt="Keine Internetverbindung nötig" src="https://img.shields.io/badge/Internet-not%20required-lightgrey">
 </p>
 
-<p align="center"><a href="README.md">English</a> · <b>Deutsch</b> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.hi.md">हिन्दी</a></p>
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <b>Deutsch</b> ·
+  <a href="README.ru.md">Русский</a> ·
+  <a href="README.zh.md">中文</a> ·
+  <a href="README.hi.md">हिन्दी</a>
+</p>
+
+---
 
 Videokonverter konvertiert zwischen allen gängigen Video-, Audio- und Containerformaten, schneidet und verbindet Clips und arbeitet ganze Ordner im Hintergrund ab. Wo es schneller ist, nutzt das Programm NVIDIA-, AMD- und Intel-Grafikkarten. FFmpeg, alle Encoder und Schriftarten sind in der Installation enthalten, das Programm braucht keine Internetverbindung.
+
+Auf Wunsch lässt sich das Programm vom Handy aus bedienen: Die Android-App [Videokonverter Remote](https://github.com/MolNi1993/Videokonverter-Remote) schickt Videos an den PC und holt die fertigen Dateien zurück.
+
+**Download:** Das Installationsprogramm liegt auf der [Releases-Seite](../../releases/latest). Voraussetzung: Windows 11 (64 Bit).
 
 ![Konvertieren – dunkles Design](docs/images/de/convert-dark.png)
 
@@ -31,6 +43,7 @@ Videokonverter konvertiert zwischen allen gängigen Video-, Audio- und Container
 - [Screenshots](#screenshots)
 - [Installation](#installation)
 - [Bedienung](#bedienung)
+- [Fernzugriff](#fernzugriff)
 - [Formate und Encoder](#formate-und-encoder)
 - [Hardwarebeschleunigung](#hardwarebeschleunigung)
 - [Aus dem Quellcode bauen](#aus-dem-quellcode-bauen)
@@ -38,7 +51,7 @@ Videokonverter konvertiert zwischen allen gängigen Video-, Audio- und Container
 - [Technische Details](#technische-details)
 - [Tests](#tests)
 - [Bekannte Einschränkungen](#bekannte-einschränkungen)
-- [Name und Versionen](#name-und-versionen)
+- [Versionen](#versionen)
 - [Lizenz](#lizenz)
 
 ## Funktionen
@@ -57,7 +70,8 @@ Videokonverter konvertiert zwischen allen gängigen Video-, Audio- und Container
 | Hintergrundbetrieb | Weiterarbeiten im Infobereich, Standby-Sperre (Bildschirm darf ausgehen), EcoQoS-Drosselung für FFmpeg-Prozesse abgeschaltet, Prozesspriorität, Fortschritt in der Taskleiste, Benachrichtigungen, Aktion nach Abschluss (z. B. Herunterfahren) |
 | Voreinstellungen | Eigene Profile speichern, laden und löschen |
 | Protokoll | Debug-Protokoll als .txt pro Sitzung, im Programm einsehbar, über das Menü „Hilfe“ öffnen, speichern oder den Ordner öffnen |
-| Sprachen | Deutsch (Standard), Englisch, Mandarin, Hindi, Spanisch, Französisch, Arabisch, Bengali, Portugiesisch, Russisch, Urdu. Die Sprachliste ist in den Einstellungen standardmäßig eingeklappt |
+| Fernzugriff | Videos vom Android-Handy senden, Format wählen, Warteschlange bedienen, Videos aus freigegebenen Ordnern des PCs konvertieren, Ergebnisse abspielen und laden. Im Heimnetz oder über Tailscale, verschlüsselt, standardmäßig aus |
+| Sprachen | Englisch, Deutsch, Mandarin, Hindi, Spanisch, Französisch, Arabisch, Bengali, Portugiesisch, Russisch, Urdu. Das Programm fragt beim ersten Start nach der Sprache; in den Einstellungen ist sie jederzeit änderbar |
 | Design | Dunkel, hell oder wie Windows |
 
 ## Screenshots
@@ -68,18 +82,20 @@ Videokonverter konvertiert zwischen allen gängigen Video-, Audio- und Container
 | **Konvertieren** (helles Design): Dateien und Ordner, Profil mit Codec, Qualität, Auflösung, Bildrate und Audio | **Videoschnitt**: drei Segmente aus zwei Quellen, Filmstreifen-Timeline, Segmenttabelle, Export |
 | ![Warteschlange](docs/images/de/queue.png) | ![Einstellungen](docs/images/de/settings.png) |
 | **Warteschlange**: zwei parallele Aufträge mit Tempo, Restzeit und Encoder, Gesamtfortschritt unten | **Einstellungen**: Sprache, Design, Leistung, Hintergrundbetrieb und die erkannte Hardware |
+| ![Seite „Fernzugriff“](docs/images/de/remote.png) | ![Sprachauswahl beim ersten Start](docs/images/de/first-start.png) |
+| **Fernzugriff**: Kopplung, Wege, freigegebene Ordner und Zielordner | **Erster Start**: Auswahl aus 11 Sprachen |
 
 ## Installation
 
-1. `Videokonverter-5V7-Setup-7.0.0-x64.exe` aus dem [neuesten Release](https://github.com/MolNi1993/Videokonverter/releases/latest) herunterladen oder [selbst bauen](#aus-dem-quellcode-bauen).
+1. `Videokonverter-v8.0.0-Setup.exe` aus dem [neuesten Release](https://github.com/MolNi1993/Videokonverter/releases/latest) herunterladen oder [selbst bauen](#aus-dem-quellcode-bauen).
 2. Ausführen. Die Installation erfolgt ohne Administratorrechte für den aktuellen Benutzer (Ordner wählbar).
-3. Beim ersten Start prüft das Programm in wenigen Sekunden, welche Hardware-Encoder auf dem PC wirklich funktionieren.
+3. Beim ersten Start die Sprache wählen. Danach prüft das Programm in wenigen Sekunden, welche Hardware-Encoder auf dem PC wirklich funktionieren.
 
 Voraussetzungen: Windows 11 x64. Eine Grafikkarte ist optional.
 Das Programm ist nicht digital signiert, daher zeigt Windows SmartScreen beim ersten Start eine Warnung („Weitere Informationen“ → „Trotzdem ausführen“).
 
-Einstellungen, eigene Voreinstellungen, Warteschlange und Protokolle liegen in `%APPDATA%\Videokonverter (5 V7)`.
-Beim ersten Start einer neuen Version werden die Einstellungen der vorherigen Version übernommen.
+Einstellungen, eigene Voreinstellungen, Warteschlange und Protokolle liegen in `%APPDATA%\Videokonverter`.
+Beim ersten Start von Version 8 werden Einstellungen und Voreinstellungen von „Videokonverter (5 V7)“ übernommen.
 
 ## Bedienung
 
@@ -90,6 +106,21 @@ Beim ersten Start einer neuen Version werden die Einstellungen der vorherigen Ve
 **Warteschlange.** Jeder Auftrag zeigt Fortschritt, Tempo (× Echtzeit), Bilder pro Sekunde, Dauer, Restzeit, Encoder und Auflösung. Aufträge lassen sich einzeln oder alle pausieren, fortsetzen, abbrechen und neu ordnen. Ist „Neue Aufträge sofort starten“ ausgeschaltet, warten neue Aufträge, bis „Starten“ gedrückt wird. Beim Schließen des Fensters läuft die Warteschlange im Infobereich weiter.
 
 **Protokoll.** Jede Sitzung schreibt eine Protokolldatei mit allen FFmpeg-Befehlen, erkannter Hardware und Fehlerursachen. Sie bleibt auf dem eigenen PC; das Programm überträgt nichts. Das Protokoll enthält die Pfade der verarbeiteten Dateien. Wer es weitergibt, etwa für einen Fehlerbericht, sollte es vorher durchsehen.
+
+## Fernzugriff
+
+Die Android-App [Videokonverter Remote](https://github.com/MolNi1993/Videokonverter-Remote) macht den PC zum Konvertierungsserver für das Handy. Nichts läuft über eine Cloud: Das Handy spricht direkt mit dem eigenen PC.
+
+1. Links *Fernzugriff* öffnen, *Fernzugriff einschalten* anhaken und *QR-Code anzeigen* wählen.
+2. Blockiert die Windows-Firewall den Zugriff, hilft die Schaltfläche auf derselben Seite. Sie legt eine Regel nur für dieses Programm an, beschränkt auf das eigene Subnetz und Tailscale.
+3. Die App auf dem Handy installieren und den Code scannen. Das ist je Handy nur einmal nötig.
+
+| Weg | Wann | Voraussetzung |
+|---|---|---|
+| WLAN/Heimnetz | Handy und PC im selben Netz | keine |
+| Tailscale | unterwegs, ohne Portfreigabe im Router | [Tailscale](https://tailscale.com) auf PC und Handy, gleiches Konto |
+
+Der Fernzugriff ist aus, bis er eingeschaltet wird. Die Verbindung nutzt TLS, und die App akzeptiert nur das Zertifikat aus dem QR-Code. Jedes Handy bekommt einen eigenen Schlüssel, der sich jederzeit entfernen lässt. Gekoppelte Handys sehen nur die freigegebenen Ordner; Originale werden nie verändert oder gelöscht. Mit *Im Infobereich erreichbar bleiben* arbeitet das Programm auch bei geschlossenem Fenster weiter. Details und Schnittstelle: [docs/FERNZUGRIFF.md](docs/FERNZUGRIFF.md).
 
 ## Formate und Encoder
 
@@ -126,7 +157,7 @@ npm install
 node scripts/fetch-ffmpeg.js        # FFmpeg 9.0.2 full_build-shared (gyan.dev) nach vendor/ffmpeg, mit SHA-256-Prüfung
 bash native/build.sh                # optional: Hilfsprogramme neu bauen (fertige .exe liegen in resources/bin)
 node scripts/render-icon.js         # optional: Programmsymbol neu rendern
-npm run dist                        # → dist/Videokonverter-5V7-Setup-7.0.0-x64.exe
+npm run dist                        # → dist/Videokonverter-v8.0.0-Setup.exe
 npm start                           # Entwicklungsstart
 ```
 
@@ -145,6 +176,8 @@ src/main/          Electron-Hauptprozess
   probe.js         FFprobe-Analyse, Ordner-Scan
   tools.js         Vorschau-Proxys, Timeline-Miniaturen, Encoder-Selbsttest
   settings.js      Einstellungen, Übernahme aus Vorversionen
+  edition.js       Name und Links dieser Ausgabe
+  remote/          Fernzugriff: Server, Kopplung, freigegebene Ordner
   logger.js        Debug-Protokoll
 src/renderer/      Oberfläche (HTML/CSS/JavaScript ohne Framework, Schrift Barlow)
 src/shared/        Codec-/Container-Definitionen (formats.js), Übersetzungen (i18n/*.js)
@@ -160,7 +193,7 @@ test/              automatische Tests
 docs/              Technikbeschreibung, Screenshots
 ```
 
-Rund 5 000 Zeilen JavaScript und C/C++ (ohne Übersetzungen), keine Laufzeitabhängigkeiten außer Electron.
+Rund 7.000 Zeilen JavaScript, CSS und C/C++ (ohne Übersetzungen), keine Laufzeitabhängigkeiten außer Electron.
 
 ## Technische Details
 
@@ -180,6 +213,8 @@ Kurzfassung – die ausführliche Beschreibung aller Entscheidungen steht in [do
 ```bash
 node test/run-tests.js              # 97 echte Konvertierungen: alle Codec/Container-Paare, Schnitt, Verbinden, HE-AAC …
 node test/check-i18n.js             # Vollständigkeit aller 11 Sprachen
+node test/remote-test.js            # Schnittstelle des Fernzugriffs: Kopplung, Uploads, Konvertierung, Schutz
+xvfb-run node test/ui-remote.js     # Sprachauswahl und Seite „Fernzugriff“ im echten Fenster
 node test/gpu-args-test.js <video>  # GPU-/Media-Foundation-Befehle gegen den FFmpeg-Parser prüfen
 node test/regression-f010-channels.js [<7.1-Quelle>]   # alle Audio-Encoder × Layouts Mono…7.1 × Kanalwahl
 xvfb-run node test/ui-hints-v7.js   # Hinweise und Kanalauswahl in der echten Oberfläche
@@ -200,14 +235,14 @@ Die Regressionstests `regression-f001-f002.js` bis `regression-f008-cbr.js` sowi
 - **Verlustfreier Schnitt** schneidet an Schlüsselbildern; für bildgenaue Schnitte „Neu kodieren“ wählen.
 - **Untertitel** werden nur in MKV übernommen (andere Container unterstützen nicht alle Untertitelformate).
 - **HE-AAC aus Mono-Quellen:** Wegen der impliziten SBR/PS-Signalisierung (für ADTS nötig) melden manche Decoder, auch FFmpeg, die Datei als Stereo; der Inhalt bleibt Mono.
+- **Fernzugriff:** Der PC muss eingeschaltet und wach sein (eine Einstellung verhindert den Energiesparmodus). Ein weiteres VPN auf PC oder Handy kann die Verbindung blockieren.
 - **Nur Windows:** Das Programm läuft unter Linux zu Testzwecken, ausgeliefert und unterstützt wird nur Windows x64.
 
-## Name und Versionen
+## Versionen
 
-„5“ ist die interne Nummer des Programms (das fünfte einer Reihe von Windows-11-Programmen), die Zahl nach „V“ die Programmversion: **5 V7** = Programm 5, Version 7 (technische Versionsnummer 7.0.0).
-Jede Version installiert sich unter eigenem Namen neben der vorherigen und übernimmt deren Einstellungen.
+Bis Version 7 war jede Version ein eigenes Programm, zuletzt „Videokonverter (5 V7)“. Ab Version 8 heißt das Programm einfach **Videokonverter**, und neue Versionen ersetzen die vorherige. Version 7 bleibt daneben installiert; sie kann deinstalliert werden, sobald Version 8 einmal gestartet ist und die Einstellungen übernommen hat.
 
-Alle Änderungen von V1 bis V7 stehen im [CHANGELOG](CHANGELOG.de.md).
+Alle Änderungen stehen im [CHANGELOG](CHANGELOG.de.md).
 
 ## Lizenz
 
@@ -219,7 +254,9 @@ Mitgelieferte Komponenten von Dritten (Lizenztexte in [licenses/](licenses/)):
 |---|---|
 | FFmpeg 9.0.2 (gyan.dev full_build-shared, mit x264, x265, SVT-AV1, libvpx, libaom, rav1e, libopus, libvorbis, LAME, liboapv u. a.) | GPL-3.0 |
 | Fraunhofer FDK AAC (`libfdk-aac-2.dll`, nur von `heaacenc.exe` genutzt) | Fraunhofer-FDK-AAC-Lizenz, ohne Patentrechte |
+| `heaacenc.exe` (eigenes Hilfsprogramm, `native/heaacenc.c`) | MIT, weil sich die FDK-AAC-Lizenz nicht mit der GPL verbinden lässt |
 | Electron / Chromium | MIT bzw. Chromium-Lizenzen |
 | Schrift Barlow | SIL Open Font License 1.1 |
+| qrcode-generator (QR-Code zum Koppeln) | MIT |
 
 VC-1 und WMV 9 nutzen die in Windows eingebauten Media-Foundation-Encoder; es werden keine Microsoft-Dateien mitgeliefert.

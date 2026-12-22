@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; media-src 'self' file: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'">
-  <title>Videokonverter (5 V7)</title>
+  <title>Videokonverter</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,12 +11,13 @@
   <aside class="sidebar">
     <div class="brand">
       <img src="../../resources/icon.png" alt="">
-      <div class="brand-name" dir="ltr">Videokonverter<small>(5 V7)</small></div>
+      <div class="brand-name" dir="ltr">Videokonverter<small id="brandLabel" hidden></small></div>
     </div>
     <nav class="nav" id="nav">
       <button data-page="convert"><i data-icon="convert"></i><span data-i18n="nav.convert"></span></button>
       <button data-page="editor"><i data-icon="scissors"></i><span data-i18n="nav.editor"></span></button>
       <button data-page="queue"><i data-icon="queue"></i><span data-i18n="nav.queue"></span><span class="badge" id="queueBadge"></span></button>
+      <button data-page="remote"><i data-icon="phone"></i><span data-i18n="nav.remote"></span><span class="live" id="remoteLive" hidden></span></button>
       <button data-page="settings"><i data-icon="settings"></i><span data-i18n="nav.settings"></span></button>
       <button data-page="log"><i data-icon="log"></i><span data-i18n="nav.log"></span></button>
       <button data-page="about"><i data-icon="info"></i><span data-i18n="nav.about"></span></button>
@@ -176,6 +177,12 @@
       </div>
     </section>
 
+    <!-- ========================================================= REMOTE -->
+    <section class="page" id="page-remote">
+      <div class="page-head"><h1 data-i18n="nav.remote"></h1></div>
+      <div class="page-body"><div class="remote-grid" id="remoteGrid"></div></div>
+    </section>
+
     <!-- ======================================================= SETTINGS -->
     <section class="page" id="page-settings">
       <div class="page-head"><h1 data-i18n="set.title"></h1></div>
@@ -239,6 +246,7 @@
 <script src="js/convert.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/queue.js"></script>
+<script src="js/remote.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/app.js"></script>
 </body>

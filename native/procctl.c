@@ -1,5 +1,5 @@
 /*
- * procctl – tiny process control helper for "Videokonverter (5 V7)".
+ * procctl – tiny process control helper for "Videokonverter".
  *
  *   procctl suspend    <pid> [pid...]   pause a running conversion (NtSuspendProcess)
  *   procctl resume     <pid> [pid...]   continue it (NtResumeProcess)

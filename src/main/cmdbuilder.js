@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Videokonverter (5 V7) – builds execution plans (FFmpeg command lines and helper pipelines)
+ * Videokonverter – builds execution plans (FFmpeg command lines and helper pipelines)
  * for conversion jobs and editor timeline exports.
  *
  * A plan is a list of steps that the queue runner executes in order:
@@ -8,6 +8,7 @@
  *   { type: 'pipe', producer: { args }, consumer: { bin, args }, duration, weight, label }
  *   { type: 'write', file, content }
  */
+const edition = require('./edition');
 const path = require('path');
 const F = require('../shared/formats');
 
@@ -807,7 +808,7 @@ function buildEncodePlan(job, profile, ctx) {
   if (profile.copyMetadata && !src.timeline) args.push('-map_metadata', String(srcBase < idx && needSourceInputs ? srcBase : 0));
   else args.push('-map_metadata', '-1');
   if (!profile.copyMetadata || src.timeline) args.push('-map_chapters', '-1');
-  args.push('-metadata', 'encoder=Videokonverter (5 V7)');
+  args.push('-metadata', `encoder=${edition.name}`);
   args.push(...muxArgs(profile, out));
 
   const finalWeight = 1 - steps.reduce((a, s) => a + s.weight, 0);

@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Videokonverter (5 V7) – Electron main process.
+ * Videokonverter – Electron main process.
  */
 const { app, BrowserWindow, ipcMain, dialog, Menu, Tray, shell, powerSaveBlocker, Notification, nativeImage, nativeTheme } = require('electron');
 const fs = require('fs');
@@ -8,6 +8,7 @@ const os = require('os');
 const path = require('path');
 const { execFile } = require('child_process');
 
+const edition = require('./edition');
 const log = require('./logger');
 const settings = require('./settings');
 const queue = require('./queue');
@@ -15,13 +16,16 @@ const capsMod = require('./caps');
 const { probe, scanFolder } = require('./probe');
 const { resolveAll } = require('./bins');
 const tools = require('./tools');
+const { outputFor } = require('./output');
+const { RemoteHub } = require('./remote/hub');
+const winconf = require('./remote/winconf');
 const F = require('../shared/formats');
 const I18N = require('../shared/i18n');
 
-const APP_NAME = 'Videokonverter (5 V7)';
+const APP_NAME = edition.name;
 const isWin = process.platform === 'win32';
 app.setName(APP_NAME);
-if (isWin) app.setAppUserModelId('app.videokonverter.v5v7');
+if (isWin) app.setAppUserModelId(edition.appId);
 
 // keep renderer timers and media running when the window is hidden / minimized
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
@@ -42,6 +46,9 @@ let bins = null;
 let quitting = false;
 let psbId = null;
 let trayHintShown = false;
+let hub = null;             // remote access
+let remotePsb = null;
+const START_HIDDEN = process.argv.includes('--tray'); // started with Windows
 const ICON = path.join(__dirname, '..', '..', 'resources', 'icon.png');
 const ICO = path.join(__dirname, '..', '..', 'resources', 'icon.ico');
 const TRAY_ICON = path.join(__dirname, '..', '..', 'resources', 'tray.png');
@@ -50,9 +57,9 @@ const userData = app.getPath('userData');
 const cacheDir = path.join(userData, 'cache');
 const tmpRoot = () => {
   const t = settings.get('tempDir');
-  return t && fs.existsSync(t) ? path.join(t, 'Videokonverter5V7') : path.join(os.tmpdir(), 'Videokonverter5V7');
+  return path.join(t && fs.existsSync(t) ? t : os.tmpdir(), APP_NAME.replace(/\W/g, ''));
 };
-const t = (key, vars) => I18N.t(settings.get('language') || 'de', key, vars);
+const t = (key, vars) => I18N.t(settings.get('language') || edition.language, key, Object.assign({ app: APP_NAME, remote: edition.remoteApp }, vars));
 
 /* -------------------------------------------------------------- startup */
 function logSystemInfo() {
@@ -102,6 +109,7 @@ function send(ch, data) {
 }
 
 /* --------------------------------------------------------------- window */
+let firstWindow = true;
 function createWindow() {
   const b = settings.get('windowBounds') || {};
   win = new BrowserWindow({
@@ -125,7 +133,9 @@ function createWindow() {
   });
   if (b.maximized) win.maximize();
   win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
+  const hidden = START_HIDDEN && firstWindow;
+  firstWindow = false;
+  win.once('ready-to-show', () => { if (!hidden) win.show(); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   const saveBounds = () => {
@@ -139,13 +149,14 @@ function createWindow() {
   win.on('close', (e) => {
     if (quitting) return;
     const busy = queue.isBusy();
-    if ((busy && settings.get('minimizeToTray')) || settings.get('closeToTrayAlways')) {
+    const remote = !!(hub && hub.server && settings.get('remoteStayTray')); // the phone needs the running program
+    if ((busy && settings.get('minimizeToTray')) || settings.get('closeToTrayAlways') || remote) {
       e.preventDefault();
       win.hide();
       ensureTray();
       if (!trayHintShown && Notification.isSupported()) {
         trayHintShown = true;
-        new Notification({ title: APP_NAME, body: t('notify.background'), icon: ICON, silent: true }).show();
+        new Notification({ title: APP_NAME, body: t(remote && !busy ? 'notify.remote' : 'notify.background'), icon: ICON, silent: true }).show();
       }
       return;
     }
@@ -219,8 +230,9 @@ function buildMenu() {
         { label: t('nav.convert'), accelerator: 'CmdOrCtrl+1', click: nav('convert') },
         { label: t('nav.editor'), accelerator: 'CmdOrCtrl+2', click: nav('editor') },
         { label: t('nav.queue'), accelerator: 'CmdOrCtrl+3', click: nav('queue') },
-        { label: t('nav.settings'), accelerator: 'CmdOrCtrl+4', click: nav('settings') },
-        { label: t('nav.log'), accelerator: 'CmdOrCtrl+5', click: nav('log') },
+        { label: t('nav.remote'), accelerator: 'CmdOrCtrl+4', click: nav('remote') },
+        { label: t('nav.settings'), accelerator: 'CmdOrCtrl+5', click: nav('settings') },
+        { label: t('nav.log'), accelerator: 'CmdOrCtrl+6', click: nav('log') },
         { type: 'separator' },
         { role: 'resetZoom', label: t('menu.zoomReset') },
         { role: 'zoomIn', label: t('menu.zoomIn') },
@@ -308,6 +320,16 @@ function onDrained() {
   const last = done[done.length - 1];
   batchFinished = [];
   if (action === 'open' && last) shell.showItemInFolder(last.output);
+  if (action === 'sleep' || action === 'shutdown') powerAction();
+}
+
+/** Sleep or shut down, but not while a phone is still sending or loading files. */
+let powerTimer = null;
+function powerAction() {
+  const action = settings.get('afterQueue');
+  if (queue.isBusy() || quitting) return; // new jobs: decided again when they are done
+  clearTimeout(powerTimer);
+  if (hub && hub.receiving()) { powerTimer = setTimeout(powerAction, 5000); return; }
   if (action === 'sleep' && isWin) {
     log.info('Aktion nach Abschluss: Energiesparmodus');
     setTimeout(() => execFile('rundll32.exe', ['powrprof.dll,SetSuspendState', '0,1,0'], { windowsHide: true }, () => {}), 5000);
@@ -318,42 +340,97 @@ function onDrained() {
   }
 }
 
-/* ------------------------------------------------------- output paths */
-function outputFor(item, profile, opts) {
-  const ext = F.CONTAINERS[profile.container].ext;
-  const base = path.basename(item.path, path.extname(item.path));
-  let dir = path.dirname(item.path);
-  if (opts.outputDir) {
-    dir = opts.outputDir;
-    if (opts.keepStructure && item.baseFolder) {
-      const rel = path.relative(item.baseFolder, path.dirname(item.path));
-      if (rel && !rel.startsWith('..') && !path.isAbsolute(rel)) dir = path.join(opts.outputDir, rel);
-    }
+/* ------------------------------------------------------------- settings */
+/** Changes from the window and from a paired phone. */
+function applySettings(patch) {
+  const before = Object.assign({}, settings.data);
+  const d = settings.set(patch);
+  if (patch.language && patch.language !== before.language) {
+    log.info(`Sprache geändert: ${patch.language}`);
+    buildMenu();
+    updateTrayMenu();
   }
-  const suffix = (opts.suffix || '').replace(/[<>:"/\\|?*]/g, '');
-  return path.join(dir, `${base}${suffix}.${ext}`);
+  if ('preventSleep' in patch) updatePower(queue.running.size > 0);
+  if ('parallelJobs' in patch) queue.pump();
+  if (hub) {
+    if ('remoteEnabled' in patch || ('remotePort' in patch && patch.remotePort !== before.remotePort)) {
+      (d.remoteEnabled ? hub.start() : hub.stop()).then(updateRemotePower);
+    } else if ('remoteLan' in patch || 'remoteTailscale' in patch) { hub.closePairing(); sendRemote(); }
+    if ('remoteKeepAwake' in patch) updateRemotePower();
+    hub.schedule();
+  }
+  return d;
+}
+
+/* -------------------------------------------------------- remote access */
+const exe = () => app.getPath('exe');
+const autostart = () => isWin && app.getLoginItemSettings({ path: exe(), args: ['--tray'] }).openAtLogin;
+function updateRemotePower() {
+  const on = !!(hub && hub.server && (settings.get('remoteKeepAwake') || hub.transfers > 0));
+  if (on && remotePsb === null) {
+    remotePsb = powerSaveBlocker.start('prevent-app-suspension');
+    log.info('Fernzugriff: Energiesparmodus wird verhindert.');
+  } else if (!on && remotePsb !== null) {
+    powerSaveBlocker.stop(remotePsb);
+    remotePsb = null;
+  }
+}
+async function remoteStatus() { return Object.assign(await hub.status(), { autostart: autostart(), windows: isWin }); }
+async function sendRemote() { send('remote:status', await remoteStatus()); }
+function qrPath(text) {
+  const qr = require('qrcode-generator')(0, 'M');
+  qr.addData(text, 'Byte');
+  qr.make();
+  const n = qr.getModuleCount();
+  let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  return { n, d };
+}
+function setupRemote() {
+  hub = new RemoteHub({
+    queue, settings: () => settings.data, dataDir: userData, cacheDir, bins, caps: () => caps, probe, scanFolder, videosDir: app.getPath('videos'), version: app.getVersion(),
+    saveSettings: (patch) => { applySettings(patch); send('settings:update', patch); }
+  });
+  hub.on('status', sendRemote);
+  hub.on('transfer', updateRemotePower);
+  hub.on('paired', (name) => {
+    send('remote:paired', name);
+    if (settings.get('notify') && Notification.isSupported() && win && !win.isFocused()) new Notification({ title: APP_NAME, body: t('rem.paired', { name }), icon: ICON, silent: true }).show();
+  });
+  if (settings.get('remoteEnabled')) hub.start().then(updateRemotePower);
+}
+function registerRemoteIpc() {
+  ipcMain.handle('remote:status', () => remoteStatus());
+  ipcMain.handle('remote:pair', async () => {
+    const p = await hub.openPairing();
+    return p ? Object.assign(p, { qr: qrPath(p.link) }) : null;
+  });
+  ipcMain.handle('remote:closePair', () => hub.closePairing());
+  ipcMain.handle('remote:remove', (_e, id) => hub.removeDevice(String(id)));
+  ipcMain.handle('remote:firewallReady', () => winconf.firewallReady(exe(), edition.firewallRule));
+  ipcMain.handle('remote:openFirewall', () => winconf.openFirewall(exe(), edition.firewallRule));
+  ipcMain.handle('remote:autostart', (_e, on) => {
+    app.setLoginItemSettings({ openAtLogin: !!on, path: exe(), args: ['--tray'] });
+    log.info(`Autostart ${on ? 'eingeschaltet' : 'ausgeschaltet'}`);
+    return autostart();
+  });
+  ipcMain.handle('link:open', (_e, name) => {
+    const url = { tailscale: 'https://tailscale.com/download', remoteApp: edition.remoteAppUrl, source: edition.sourceUrl }[name];
+    return url ? shell.openExternal(url) : undefined;
+  });
 }
 
 /* ------------------------------------------------------------------ IPC */
 function registerIpc() {
   ipcMain.handle('app:init', () => ({
     settings: settings.data, caps, version: app.getVersion(), platform: process.platform,
+    edition: { name: APP_NAME, label: edition.label, remoteApp: edition.remoteApp, remoteAppUrl: edition.remoteAppUrl, sourceUrl: edition.sourceUrl },
+    askLanguage: edition.askLanguage && !settings.get('languageChosen'), languageGuess: app.getLocale().slice(0, 2),
     logFile: log.file, queue: queue.list(), bins: { ffmpeg: bins.ffmpeg, bundled: bins.bundledFfmpeg, heaacenc: !!bins.heaacenc, mfenc: !!bins.mfenc },
     versions: { electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node },
     paths: { userData, logs: log.dir, temp: tmpRoot(), documents: app.getPath('documents'), videos: app.getPath('videos') }
   }));
-  ipcMain.handle('settings:set', (_e, patch) => {
-    const before = settings.get('language');
-    const d = settings.set(patch || {});
-    if (patch && patch.language && patch.language !== before) {
-      log.info(`Sprache geändert: ${patch.language}`);
-      buildMenu();
-      updateTrayMenu();
-    }
-    if (patch && 'preventSleep' in patch) updatePower(queue.running.size > 0);
-    if (patch && 'parallelJobs' in patch) queue.pump();
-    return d;
-  });
+  ipcMain.handle('settings:set', (_e, patch) => applySettings(patch || {}));
 
   ipcMain.handle('dialog:openFiles', async () => {
     const r = await dialog.showOpenDialog(win, {
@@ -486,7 +563,7 @@ function registerIpc() {
 }
 
 /* ------------------------------------------------------------ lifecycle */
-app.on('second-instance', () => showWindow());
+app.on('second-instance', (_e, argv) => { if (!argv.includes('--tray')) showWindow(); });
 
 app.whenReady().then(async () => {
   log.init(path.join(userData, 'logs'));
@@ -506,7 +583,9 @@ app.whenReady().then(async () => {
   queue.on('finished', onFinished);
   queue.on('drained', onDrained);
   log.onLine((lines) => send('log:lines', lines));
+  setupRemote();
   registerIpc();
+  registerRemoteIpc();
   buildMenu();
   createWindow();
   ensureTray();
@@ -522,6 +601,7 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => { quitting = true; });
 app.on('will-quit', () => {
   updatePower(false);
+  if (hub) hub.stop();
   log.info('Programm beendet.');
 });
 process.on('uncaughtException', (e) => { try { log.error(e); } catch (_) { /* ignore */ } });

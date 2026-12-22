@@ -1,6 +1,7 @@
 /*
  * heaacenc – HE-AAC v1/v2 and AAC-LC encoder front-end for libfdk-aac.
- * Part of "Videokonverter (5 V7)".
+ * Part of "Videokonverter", but licensed separately: the FDK AAC license cannot be combined with the GPL.
+ * SPDX-License-Identifier: MIT   (licenses/heaacenc-MIT.txt)
  *
  * Reads interleaved signed 16-bit little-endian PCM from stdin (or a file)
  * and writes an ADTS AAC elementary stream. The calling application muxes

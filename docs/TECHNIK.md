@@ -1,6 +1,6 @@
 # Technikbeschreibung
 
-Diese Seite beschreibt, wie Videokonverter (5 V7) intern arbeitet und warum bestimmte FFmpeg-Optionen gesetzt werden. Die Begründungen stehen auch als Kommentare im Code, vor allem in [`src/main/cmdbuilder.js`](../src/main/cmdbuilder.js). Fehlernummern (F001 …) verweisen auf das [CHANGELOG](../CHANGELOG.md).
+Diese Seite beschreibt, wie Videokonverter intern arbeitet und warum bestimmte FFmpeg-Optionen gesetzt werden. Die Begründungen stehen auch als Kommentare im Code, vor allem in [`src/main/cmdbuilder.js`](../src/main/cmdbuilder.js). Fehlernummern (F001 …) verweisen auf das [CHANGELOG](../CHANGELOG.md).
 
 ## Prozessmodell
 
@@ -9,7 +9,7 @@ Diese Seite beschreibt, wie Videokonverter (5 V7) intern arbeitet und warum best
 - **Gemeinsam** (`src/shared`): `formats.js` beschreibt alle Codecs, Container, Encoder-Kandidaten, Qualitätsskalen und Abtastraten; `i18n.js` und `i18n/*.js` die Übersetzungen.
 - **Externe Programme**: `ffmpeg.exe`/`ffprobe.exe` (FFmpeg 9.0.2, gyan.dev full_build-shared) und drei eigene Hilfsprogramme in `resources/bin`. `bins.js` sucht sie in dieser Reihenfolge: `VK_BIN_DIR`, Programmordner `resources\bin`, `resources/bin` und `vendor/ffmpeg/bin` im Quellbaum.
 
-Das Programm stellt keine Netzwerkverbindungen her.
+Das Programm stellt von sich aus keine Netzwerkverbindungen her. Nur der ausdrücklich eingeschaltete [Fernzugriff](FERNZUGRIFF.md) nimmt Verbindungen gekoppelter Geräte an.
 
 ## Analyse der Quellen
 
@@ -141,7 +141,7 @@ FFmpeg hat keinen VC-1-Encoder. `mfenc.exe` (C++, `native/mfenc.cpp`) nutzt die 
 
 ## Einstellungen und Versionen
 
-Einstellungen und eigene Voreinstellungen liegen als JSON im Benutzerordner der jeweiligen Version (`%APPDATA%\Videokonverter (5 Vx)`). Beim ersten Start einer neuen Version übernimmt `settings.js` die Datei der neuesten Vorversion (ohne Fensterposition).
+Einstellungen und eigene Voreinstellungen liegen als JSON im Benutzerordner (`%APPDATA%\Videokonverter`). Beim ersten Start übernimmt `settings.js` die Datei von „Videokonverter (5 V7)“ (ohne Fensterposition), falls vorhanden. Name, Ordner und Links stehen in `src/main/edition.js`.
 
 ## Protokoll
 

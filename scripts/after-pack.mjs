@@ -26,12 +26,12 @@ export default async function afterPack(context) {
   vi.setFileVersion(a, b, c, 0, 1033);
   vi.setProductVersion(a, b, c, 0, 1033);
   const strings = {
-    FileDescription: 'Videokonverter (5 V7)',
-    ProductName: 'Videokonverter (5 V7)',
+    FileDescription: appInfo.productName,
+    ProductName: appInfo.productName,
     CompanyName: 'Videokonverter-Projekt',
     LegalCopyright: `© ${new Date().getFullYear()} Videokonverter-Projekt`,
     OriginalFilename: `${appInfo.productFilename}.exe`,
-    InternalName: 'Videokonverter5V7',
+    InternalName: appInfo.productName.replace(/\W/g, ''),
     FileVersion: appInfo.version,
     ProductVersion: appInfo.version
   };

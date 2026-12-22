@@ -19,7 +19,7 @@
     if (j.status === 'paused') acts.append(actionBtn('play', 'queue.resume', act('resume')));
     if (['waiting', 'paused'].includes(j.status)) { acts.append(actionBtn('up', 'queue.up', act('up')), actionBtn('down', 'queue.down', act('down'))); }
     if (['running', 'paused', 'waiting'].includes(j.status)) acts.append(actionBtn('stop', 'queue.cancel', act('cancel'), 'danger'));
-    if (['error', 'canceled'].includes(j.status)) acts.append(actionBtn('retry', 'queue.retry', act('retry')));
+    if (['error', 'canceled'].includes(j.status) && !j.unreadable) acts.append(actionBtn('retry', 'queue.retry', act('retry')));
     if (j.status === 'done') {
       acts.append(actionBtn('play', 'queue.openFile', () => window.vk.openPath(j.output)));
       acts.append(actionBtn('folder', 'queue.showFile', () => window.vk.showItem(j.output)));
@@ -50,9 +50,9 @@
     const bar = el('div', { class: 'bar' }, el('i', { style: `width:${Math.round((j.status === 'done' || j.status === 'error' ? 1 : j.progress || 0) * 100)}%` }));
     return el('div', { class: `job ${j.status}`, 'data-id': j.id },
       el('div', { class: 'st' }, VK.icon(STATUS_ICON[j.status] || 'clock')),
-      el('div', { class: 'title', title: j.name }, j.name),
+      el('div', { class: 'title', title: j.name }, j.origin ? el('span', { class: 'from-phone', title: t('rem.fromPhone') }, VK.icon('phone')) : null, j.name),
       acts,
-      el('div', { class: 'sub', title: j.output }, `→ ${j.output}`),
+      j.output ? el('div', { class: 'sub', title: j.output }, `→ ${j.output}`) : el('div', { class: 'sub', title: j.input.path }, j.input.path),
       bar, meta);
   }
 

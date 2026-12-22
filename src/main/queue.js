@@ -83,19 +83,20 @@ class Queue extends EventEmitter {
 
   /* ------------------------------------------------------------- add */
   add(spec) {
-    // spec: { kind, name, input?, segments?, profile, output, collision }
+    // spec: { kind, name, input?, segments?, profile, output, collision, hold?, origin? }
     const id = crypto.randomUUID();
     // a new batch starts when nothing was active: the total progress then counts only the new jobs
     if (!this.jobs.some((j) => ['waiting', 'running', 'paused'].includes(j.status))) this.sessionStart = Date.now();
     const inputs = spec.kind === 'convert' ? [spec.input.path] : spec.segments.map((s) => s.path);
     const r = this.resolveOutput(spec.output, inputs, spec.collision || 'rename');
     // F007: "start new jobs immediately" switched off → the job is held (paused) until the user starts it
-    const hold = this.ctx.settings().autoStart === false && !spec.startNow;
+    // (remote access decides per job with spec.hold)
+    const hold = spec.hold !== undefined ? !!spec.hold : this.ctx.settings().autoStart === false && !spec.startNow;
     const job = {
       id, kind: spec.kind, name: spec.name || path.basename(r.path), input: spec.input || null, segments: spec.segments || null,
       profile: spec.profile, output: r.path, status: r.skip ? 'skipped' : hold ? 'paused' : 'waiting', progress: 0, speed: 0, fps: 0, eta: null,
       elapsed: 0, error: null, info: {}, createdAt: Date.now(), startedAt: null, finishedAt: null, outSize: 0, attempt: 0,
-      group: spec.group || null
+      group: spec.group || null, origin: spec.origin || null
     };
     if (r.skip) job.error = 'EXISTS_SKIPPED';
     this.jobs.push(job);
@@ -103,6 +104,19 @@ class Queue extends EventEmitter {
     log.info(`Auftrag hinzugefügt: ${job.name} → ${job.output}${r.skip ? ' (übersprungen, existiert)' : job.held ? ' (wartet auf Start – Sofortstart ist aus)' : ''}`);
     this.changed();
     this.pump();
+    return job;
+  }
+
+  /** Entry for a file that cannot be read, so that the reason is visible in the list (remote access). */
+  addFailed(spec) {
+    const now = Date.now();
+    const job = {
+      id: crypto.randomUUID(), kind: 'convert', name: spec.name, input: { path: spec.path, probe: null }, segments: null, profile: spec.profile, output: '',
+      status: 'error', progress: 0, speed: 0, fps: 0, eta: null, elapsed: 0, error: spec.error, info: {}, createdAt: now, startedAt: now, finishedAt: now,
+      outSize: 0, attempt: 0, group: null, origin: null, unreadable: true
+    };
+    this.jobs.push(job);
+    this.changed();
     return job;
   }
 
@@ -204,7 +218,7 @@ class Queue extends EventEmitter {
   }
   retry(id) {
     const job = this.get(id);
-    if (!job || !['error', 'canceled'].includes(job.status)) return;
+    if (!job || job.unreadable || !['error', 'canceled'].includes(job.status)) return;
     Object.assign(job, { status: 'waiting', progress: 0, error: null, attempt: 0, forceCpu: false });
     this.changed(job);
     this.pump();

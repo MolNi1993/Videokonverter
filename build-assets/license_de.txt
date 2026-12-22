@@ -1,0 +1,37 @@
+﻿Videokonverter – Version 8.0.0
+© 2026 Videokonverter-Projekt
+
+Lizenzhinweise
+==============
+
+Videokonverter wird unter der GNU General Public License v3 oder neuer
+(GPL-3.0-or-later) bereitgestellt, ohne jede Gewährleistung. Quellcode:
+https://github.com/MolNi1993/Videokonverter
+
+Mitgelieferte Komponenten von Dritten:
+
+1. FFmpeg 9.0.2 (Build von www.gyan.dev, "full_build-shared")
+   Lizenz: GNU GPL Version 3. Quellcode: https://ffmpeg.org und
+   https://github.com/FFmpeg/FFmpeg (Commit siehe FFmpeg-Build-README.txt).
+   Enthält u. a. x264, x265, SVT-AV1, libvpx, libopus, libvorbis, LAME,
+   liboapv (APV), NVENC/NVDEC, AMF und Intel VPL.
+
+2. Fraunhofer FDK AAC (libfdk-aac-2.dll, Build aus dem MSYS2-Projekt)
+   Lizenz: "Software License for The Fraunhofer FDK AAC Codec Library
+   for Android" (siehe Fraunhofer-FDK-AAC-NOTICE.txt). Wird ausschließlich
+   vom eigenständigen Hilfsprogramm heaacenc.exe für HE-AAC verwendet.
+   heaacenc selbst steht unter der MIT-Lizenz. Patentrechte werden nicht
+   gewährt.
+
+3. Electron 44 / Chromium – MIT-Lizenz bzw. Chromium-Lizenzen
+   (LICENSE.electron.txt und LICENSES.chromium.html im Programmordner).
+
+4. Schriftart Barlow – SIL Open Font License 1.1.
+
+5. VC-1- und WMV-9-Kodierung nutzt die in Windows enthaltenen Media-
+   Foundation-Encoder; es werden keine Microsoft-Dateien mitgeliefert.
+
+6. QR-Code-Erzeugung qrcode-generator (Kazuhiko Arase) – MIT-Lizenz.
+
+Die vollständigen Lizenztexte liegen nach der Installation im Ordner
+"resources\licenses" des Programmverzeichnisses.

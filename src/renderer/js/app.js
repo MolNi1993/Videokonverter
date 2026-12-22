@@ -18,6 +18,7 @@
       if (page === 'editor') setTimeout(() => VKEditor.render(), 0);
       if (page === 'log') loadLog();
       if (page === 'settings') VKSettings.render();
+      VKRemote.show(page === 'remote');
     },
     applyTheme() {
       const th = this.settings.theme || 'system';
@@ -30,7 +31,7 @@
       this.applyLanguage();
     },
     applyLanguage() {
-      const code = this.settings.language || 'de';
+      const code = this.settings.language || 'en';
       VK.state.lang = code;
       document.documentElement.lang = code;
       document.documentElement.dir = VKI18N.dir(code);
@@ -41,6 +42,7 @@
       VKEditor.refreshText();
       VKQueue.refreshText();
       VKSettings.render();
+      VKRemote.render();
       renderAbout();
       renderHwChip();
     },
@@ -95,13 +97,18 @@
   }
 
   /* ------------------------------------------------------------ about */
+  function link(name, label) {
+    const a = el('button', { class: 'link', type: 'button', dir: 'ltr' }, label);
+    a.onclick = () => window.vk.openLink(name);
+    return a;
+  }
   function renderAbout() {
     const box = $('#about');
     box.innerHTML = '';
     const c = App.caps;
     box.append(
       el('div', { class: 'hero' }, el('img', { src: '../../resources/icon.png', alt: '' }),
-        el('div', null, el('h2', null, 'Videokonverter (5 V7)'), el('p', null, `${t('about.version')} ${App.version} · ${t('about.tagline')}`))),
+        el('div', null, el('h2', null, VK.state.edition.name), el('p', null, `${t('about.version')} ${App.version} · ${t('about.tagline')}`))),
       el('p', null, t('about.text')),
       el('table', null,
         el('tr', null, el('td', null, 'FFmpeg'), el('td', null, `${c ? c.ffmpegVersion : '…'} – ${t('about.ffmpeg')}`)),
@@ -109,8 +116,11 @@
         el('tr', null, el('td', null, 'Media Foundation'), el('td', null, t('about.mf'))),
         el('tr', null, el('td', null, 'Electron'), el('td', null, `${App.versions.electron} (Chromium ${App.versions.chrome}) – MIT`)),
         el('tr', null, el('td', null, 'Barlow'), el('td', null, 'SIL Open Font License 1.1')),
+        el('tr', null, el('td', null, 'qrcode-generator'), el('td', null, 'Kazuhiko Arase – MIT')),
+        VK.state.edition.sourceUrl ? el('tr', null, el('td', null, t('about.source')), el('td', null, link('source', VK.state.edition.sourceUrl.replace('https://', '')))) : null,
         el('tr', null, el('td', null, t('about.data')), el('td', { style: 'direction:ltr' }, App.paths.userData))),
-      el('p', null, t('about.offline'))
+      el('p', null, t('about.offline')),
+      el('p', null, t('about.remote'))
     );
   }
 
@@ -132,14 +142,40 @@
   }
 
   /* -------------------------------------------------------------- boot */
+  /** Very first start: the program comes in 11 languages, the one of Windows is suggested. */
+  function chooseLanguage(guess) {
+    App.applyTheme();
+    return new Promise((resolve) => {
+      const box = el('div', { class: 'langs' });
+      const wall = el('div', { class: 'first-start', id: 'firstStart', role: 'dialog', 'aria-label': 'Choose your language' },
+        el('div', null, el('img', { src: '../../resources/icon.png', alt: '' }), el('h1', null, 'Choose your language'), box));
+      const order = [...VKI18N.LANGS].sort((a, b) => (b.code === 'en') - (a.code === 'en'));
+      for (const l of order) {
+        const b = el('button', { type: 'button', class: l.code === guess ? 'on' : '', lang: l.code, 'data-lang': l.code }, el('bdi', null, l.name), el('small', null, l.en));
+        b.onclick = () => { wall.remove(); resolve(l.code); };
+        box.append(b);
+      }
+      document.body.append(wall);
+      (box.querySelector('.on') || box.firstChild).focus();
+    });
+  }
   async function boot() {
-    const init = await window.vk.init();
+    let init = await window.vk.init();
+    VK.state.edition = init.edition;
+    if (init.askLanguage) {
+      App.settings = init.settings;
+      const language = await chooseLanguage(init.languageGuess);
+      await window.vk.setSettings({ language, languageChosen: true });
+      init = await window.vk.init(); // the hardware detection may have finished in the meantime
+    }
     App.settings = init.settings;
     App.caps = init.caps;
     App.paths = init.paths;
     App.version = init.version;
     App.versions = init.versions;
-    VK.state.lang = App.settings.language || 'de';
+    if (init.edition.label) { $('#brandLabel').textContent = init.edition.label; $('#brandLabel').hidden = false; }
+    document.title = init.edition.name;
+    VK.state.lang = App.settings.language || 'en';
     document.documentElement.lang = VK.state.lang;
     document.documentElement.dir = VKI18N.dir(VK.state.lang);
     App.applyTheme();
@@ -151,10 +187,18 @@
     VKEditor.init();
     VKQueue.init(init.queue);
     VKSettings.init();
+    VKRemote.init();
     renderHwChip();
     renderAbout();
     setupDnD();
     window.vk.on.caps((c) => App.onCaps(c));
+    window.vk.on.settings((patch) => { // changed by a paired phone
+      Object.assign(App.settings, patch);
+      if (patch.profile && App.profilePanel) App.profilePanel.render();
+      VKConvert.render();
+      VKQueue.refreshText();
+      if (App.page === 'settings') VKSettings.render();
+    });
     window.vk.on.log(appendLog);
     window.vk.on.navigate((p) => App.navigate(p));
     window.vk.on.addFiles(async () => { App.navigate('convert'); VKConvert.addPaths(await window.vk.openFiles(), false); });

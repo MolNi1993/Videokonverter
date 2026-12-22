@@ -1,5 +1,5 @@
 /*
- * Videokonverter (5 V7) – codec / container definitions.
+ * Videokonverter – codec / container definitions.
  * Shared between the main process (require) and the renderer (<script>).
  */
 (function (root, factory) {

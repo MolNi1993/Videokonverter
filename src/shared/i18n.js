@@ -1,4 +1,4 @@
-/* Videokonverter (5 V7) – translation runtime (main process + renderer). */
+/* Videokonverter – translation runtime (main process + renderer). */
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;

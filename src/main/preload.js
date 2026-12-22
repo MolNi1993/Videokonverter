@@ -36,7 +36,20 @@ contextBridge.exposeInMainWorld('vk', {
   proxy: (file, info) => ipcRenderer.invoke('editor:proxy', { file, info }),
   thumbs: (file, duration, count) => ipcRenderer.invoke('editor:thumbs', { file, duration, count }),
   clearCache: () => ipcRenderer.invoke('app:clearCache'),
+  remote: {
+    status: () => ipcRenderer.invoke('remote:status'),
+    pair: () => ipcRenderer.invoke('remote:pair'),
+    closePair: () => ipcRenderer.invoke('remote:closePair'),
+    remove: (id) => ipcRenderer.invoke('remote:remove', id),
+    firewallReady: () => ipcRenderer.invoke('remote:firewallReady'),
+    openFirewall: () => ipcRenderer.invoke('remote:openFirewall'),
+    autostart: (on) => ipcRenderer.invoke('remote:autostart', on)
+  },
+  openLink: (name) => ipcRenderer.invoke('link:open', name),
   on: {
+    settings: on('settings:update'),
+    remoteStatus: on('remote:status'),
+    remotePaired: on('remote:paired'),
     queue: on('queue:update'),
     job: on('queue:job'),
     progress: on('queue:progress'),

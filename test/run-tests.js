@@ -126,7 +126,7 @@ function convert(input, profile, name) {
       audioCycle[c] = ((audioCycle[c] || 0) + 1) % alist.length;
       const a = alist[audioCycle[c]];
       if (QUICK && !['h264', 'vp9', 'wmv'].includes(v)) continue;
-      const expectV = { h264: 'h264', hevc: 'hevc', av1: 'av1', vp9: 'vp9', vp8: 'vp8', mpeg4: 'mpeg4', mpeg2: 'mpeg2video', wmv: 'wmv2', apv: 'apv' }[v];
+      const expectV = { h264: 'h264', hevc: 'hevc', av1: 'av1', vp9: 'vp9', vp8: 'vp8', mpeg4: 'mpeg4', mpeg2: 'mpeg2video', wmv: CAPS.mf && CAPS.mf.wmv3 ? 'wmv3' : 'wmv2', apv: 'apv' }[v]; // Windows: Media Foundation (WMV 9)
       const expectA = { aac: 'aac', heaac: 'aac', heaac2: 'aac', opus: 'opus', mp3: 'mp3', flac: 'flac', pcm: ['pcm_s16le', 'pcm_bluray', 'pcm_s16be'], vorbis: 'vorbis', ac3: 'ac3', eac3: 'eac3', alac: 'alac', wma: 'wmav2' }[a];
       await check(`${c}/${v}+${a}`, convert(inp('landscape'), { container: c, vcodec: v, acodec: a, speed: 'fastest', quality: 'medium' }, `m_${c}_${v}_${a}`), { vcodec: expectV, acodec: expectA, w: 1280, h: 720, durApprox: 4 });
     }

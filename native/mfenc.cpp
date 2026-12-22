@@ -1,6 +1,6 @@
 /*
  * mfenc – Windows Media Foundation video encoder front-end.
- * Part of "Videokonverter (5 V7)".
+ * Part of "Videokonverter".
  *
  * Encodes raw I420 (yuv420p) frames read from stdin into an ASF/WMV file
  * using the Windows built-in Media Foundation encoders:

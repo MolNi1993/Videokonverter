@@ -1,9 +1,9 @@
 /* Shared renderer helpers. */
 (function () {
-  const state = { lang: 'de' };
+  const state = { lang: 'en', edition: {} };
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const t = (key, vars) => VKI18N.t(state.lang, key, vars);
+  const t = (key, vars) => VKI18N.t(state.lang, key, Object.assign({ app: state.edition.name, remote: state.edition.remoteApp }, vars));
 
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);

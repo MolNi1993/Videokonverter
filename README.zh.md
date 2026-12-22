@@ -1,25 +1,37 @@
 <p align="center">
-  <img src="docs/images/symbol.png" width="128" height="128" alt="Videokonverter (5 V7)">
+  <img src="docs/icon.png" width="112" alt="Videokonverter 应用图标">
 </p>
 
-<h1 align="center">Videokonverter (5 V7)</h1>
+<h1 align="center">Videokonverter</h1>
 
 <p align="center">
   <b>适用于 Windows 11 的离线视频与音频转换器，附带视频剪辑</b><br>
-  FFmpeg 9 · H.264、HEVC、AV1、VP9、APV 等 · 支持 NVIDIA、AMD 和 Intel 显卡 · 批量队列 · 11 种界面语言 · 完全离线
+  FFmpeg 9 · H.264、HEVC、AV1、VP9、APV 等 · 支持 NVIDIA、AMD 和 Intel 显卡 · 批量队列 · 手机远程访问 · 11 种语言 · 不使用云端
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="许可证: GPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-GPL--3.0-blue"></a>
-  <img alt="Windows: 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
-  <img alt="版本: 7.0.0" src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-7.0.0-success">
-  <img alt="GPU: NVIDIA · AMD · Intel" src="https://img.shields.io/badge/GPU-NVIDIA%20%C2%B7%20AMD%20%C2%B7%20Intel-76B900">
-  <img alt="界面: 11 种语言" src="https://img.shields.io/badge/%E7%95%8C%E9%9D%A2-11%20%E7%A7%8D%E8%AF%AD%E8%A8%80-orange">
+  <a href="LICENSE"><img alt="许可证: GPL-3.0-or-later" src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue"></a>
+  <img alt="Windows 11 x64" src="https://img.shields.io/badge/Windows-11%20x64-0078D4">
+  <a href="../../releases/latest"><img alt="版本 8.0.0" src="https://img.shields.io/badge/Version-8.0.0-success"></a>
+  <img alt="无需联网" src="https://img.shields.io/badge/Internet-not%20required-lightgrey">
 </p>
 
-<p align="center"><a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <b>中文</b> · <a href="README.hi.md">हिन्दी</a></p>
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.de.md">Deutsch</a> ·
+  <a href="README.ru.md">Русский</a> ·
+  <b>中文</b> ·
+  <a href="README.hi.md">हिन्दी</a>
+</p>
+
+---
 
 Videokonverter 可在所有常见的视频、音频和容器格式之间转换，能剪切和合并片段，并在后台处理整个文件夹。在更快的情况下，它会使用 NVIDIA、AMD 和 Intel 显卡。FFmpeg、所有编码器和字体都已包含在安装包中，程序无需联网。
+
+您还可以用手机控制它：安卓应用 [Videokonverter Remote](https://github.com/MolNi1993/Videokonverter-Remote) 可将视频发送到电脑，并取回转换好的文件。
+
+**下载：** 安装程序位于[发布页面](../../releases/latest)。需要 Windows 11（64 位）。
 
 ![“转换”页面，深色主题](docs/images/zh/convert-dark.png)
 
@@ -31,6 +43,7 @@ Videokonverter 可在所有常见的视频、音频和容器格式之间转换�
 - [截图](#截图)
 - [安装](#安装)
 - [使用方法](#使用方法)
+- [远程访问](#远程访问)
 - [格式与编码器](#格式与编码器)
 - [硬件加速](#硬件加速)
 - [从源代码构建](#从源代码构建)
@@ -38,7 +51,7 @@ Videokonverter 可在所有常见的视频、音频和容器格式之间转换�
 - [技术细节](#技术细节)
 - [测试](#测试)
 - [已知限制](#已知限制)
-- [名称与版本](#名称与版本)
+- [版本](#版本)
 - [许可证](#许可证)
 
 ## 功能
@@ -57,7 +70,8 @@ Videokonverter 可在所有常见的视频、音频和容器格式之间转换�
 | 后台运行 | 在通知区域继续工作、阻止睡眠（屏幕仍可关闭）、为 FFmpeg 关闭 EcoQoS 节流、进程优先级、任务栏进度、通知、完成后的操作（例如关机） |
 | 预设 | 保存、加载和删除自己的配置 |
 | 日志 | 每次会话一个调试日志（.txt），可在程序中查看；可通过“帮助”菜单打开、保存或打开所在文件夹 |
-| 语言 | 德语（默认）、英语、普通话（中文）、印地语、西班牙语、法语、阿拉伯语、孟加拉语、葡萄牙语、俄语、乌尔都语。设置中的语言列表默认折叠 |
+| 远程访问 | 从安卓手机发送视频、选择格式、控制队列、转换电脑共享文件夹中的视频、播放并下载结果。通过家庭网络或 Tailscale，加密传输，默认关闭 |
+| 语言 | 英语、德语、普通话（中文）、印地语、西班牙语、法语、阿拉伯语、孟加拉语、葡萄牙语、俄语、乌尔都语。程序在首次启动时询问语言，之后可随时在设置中更改 |
 | 外观 | 深色、浅色或跟随 Windows |
 
 ## 截图
@@ -68,18 +82,20 @@ Videokonverter 可在所有常见的视频、音频和容器格式之间转换�
 | **转换**（浅色主题）：文件和文件夹，包含编解码器、质量、分辨率、帧率和音频的配置 | **视频剪辑**：来自两个源的三个片段、胶片时间线、片段表、导出 |
 | ![任务队列](docs/images/zh/queue.png) | ![设置](docs/images/zh/settings.png) |
 | **任务队列**：两个并行任务，显示速度、剩余时间和编码器，底部为总进度 | **设置**：语言、外观、性能、后台运行以及检测到的硬件 |
+| ![“远程访问”页面](docs/images/zh/remote.png) | ![首次启动时选择语言](docs/images/zh/first-start.png) |
+| **远程访问**：配对、连接方式、共享文件夹和输出文件夹 | **首次启动**：11 种语言可选 |
 
 ## 安装
 
-1. 从[最新版本](https://github.com/MolNi1993/Videokonverter/releases/latest)下载 `Videokonverter-5V7-Setup-7.0.0-x64.exe`，或[自行构建](#从源代码构建)。
+1. 从[最新版本](https://github.com/MolNi1993/Videokonverter/releases/latest)下载 `Videokonverter-v8.0.0-Setup.exe`，或[自行构建](#从源代码构建)。
 2. 运行安装程序。程序为当前用户安装，无需管理员权限；安装文件夹可更改。
-3. 首次启动时，程序会用几秒钟检测本机上哪些硬件编码器真正可用。
+3. 首次启动时选择语言。随后程序会用几秒钟检测本机上哪些硬件编码器真正可用。
 
 系统要求：Windows 11 x64。显卡可选。
 程序没有数字签名，因此 Windows SmartScreen 会在首次启动时显示警告（“更多信息”→“仍要运行”）。
 
-设置、自定义预设、队列和日志保存在 `%APPDATA%\Videokonverter (5 V7)`。
-新版本首次启动时会沿用上一个版本的设置。
+设置、自定义预设、队列和日志保存在 `%APPDATA%\Videokonverter`。
+版本 8 首次启动时会沿用“Videokonverter (5 V7)”的设置和预设。
 
 ## 使用方法
 
@@ -90,6 +106,21 @@ Videokonverter 可在所有常见的视频、音频和容器格式之间转换�
 **任务队列。** 每个任务显示进度、速度（× 实时）、每秒帧数、已用时间和剩余时间、编码器和分辨率。任务可以逐个或全部暂停、继续、取消和调整顺序。如果关闭了“立即开始新任务”，新任务会等到点击“开始”后才运行。关闭窗口后，队列会在通知区域继续运行。
 
 **日志。** 每次会话都会写入一个日志文件，记录所有 FFmpeg 命令、检测到的硬件和错误原因。日志只保存在您的电脑上，程序不会发送任何数据。日志中包含已处理文件的路径，因此在分享（例如附在错误报告中）之前请先检查一遍。
+
+## 远程访问
+
+安卓应用 [Videokonverter Remote](https://github.com/MolNi1993/Videokonverter-Remote) 让电脑成为手机的转换服务器。不经过任何云端：手机直接与您的电脑通信。
+
+1. 在左侧打开*远程访问*，勾选*开启远程访问*，然后选择*显示二维码*。
+2. 如果 Windows 防火墙阻止访问，请使用同一页面上的按钮。它只为本程序创建规则，并限制在您自己的子网和 Tailscale 范围内。
+3. 在手机上安装应用并扫描二维码。每部手机只需操作一次。
+
+| 方式 | 适用场景 | 条件 |
+|---|---|---|
+| Wi-Fi/家庭网络 | 手机和电脑在同一网络 | 无 |
+| Tailscale | 外出时使用，无需在路由器上开放端口 | 电脑和手机都安装 [Tailscale](https://tailscale.com)，使用同一账号 |
+
+远程访问默认关闭，需要您手动开启。连接使用 TLS，应用只接受二维码中的证书。每部手机都有自己的密钥，可随时删除。已配对的手机只能看到您共享的文件夹；原文件绝不会被更改或删除。如果让程序保留在通知区域，关闭窗口后它仍会继续工作。详细信息和接口说明见 [docs/REMOTE-ACCESS.md](docs/REMOTE-ACCESS.md)（英文）。
 
 ## 格式与编码器
 
@@ -126,7 +157,7 @@ npm install
 node scripts/fetch-ffmpeg.js        # 将 FFmpeg 9.0.2 full_build-shared（gyan.dev）下载到 vendor/ffmpeg，并校验 SHA-256
 bash native/build.sh                # 可选：重新编译辅助程序（编译好的 .exe 位于 resources/bin）
 node scripts/render-icon.js         # 可选：重新渲染程序图标
-npm run dist                        # → dist/Videokonverter-5V7-Setup-7.0.0-x64.exe
+npm run dist                        # → dist/Videokonverter-v8.0.0-Setup.exe
 npm start                           # 开发模式启动
 ```
 
@@ -145,6 +176,8 @@ src/main/          Electron 主进程
   probe.js         FFprobe 分析、文件夹扫描
   tools.js         预览代理文件、时间线缩略图、编码器自检
   settings.js      设置、从旧版本迁移
+  edition.js       此版本的名称和链接
+  remote/          远程访问：服务器、配对、共享文件夹
   logger.js        调试日志
 src/renderer/      界面（无框架的 HTML/CSS/JavaScript，Barlow 字体）
 src/shared/        编解码器/容器定义（formats.js）、翻译（i18n/*.js）
@@ -160,7 +193,7 @@ test/              自动化测试
 docs/              技术说明、截图
 ```
 
-约 5,000 行 JavaScript 和 C/C++ 代码（不含翻译），除 Electron 外没有运行时依赖。
+约 7,000 行 JavaScript、CSS 和 C/C++ 代码（不含翻译），除 Electron 外没有运行时依赖。
 
 ## 技术细节
 
@@ -180,6 +213,8 @@ docs/              技术说明、截图
 ```bash
 node test/run-tests.js              # 97 次真实转换：所有编解码器/容器组合、剪切、合并、HE-AAC …
 node test/check-i18n.js             # 检查全部 11 种语言是否完整
+node test/remote-test.js            # 远程访问接口：配对、上传、转换、安全保护
+xvfb-run node test/ui-remote.js     # 在真实窗口中检查语言选择和“远程访问”页面
 node test/gpu-args-test.js <视频>   # 用 FFmpeg 解析器检查 GPU/Media Foundation 命令
 node test/regression-f010-channels.js [<7.1 源文件>]   # 所有音频编码器 × 单声道…7.1 布局 × 声道选择
 xvfb-run node test/ui-hints-v7.js   # 在真实界面中检查提示和声道选择
@@ -200,14 +235,14 @@ xvfb-run node test/ui-screens.js    # 启动界面并截图
 - **无损剪切** 在关键帧处剪切；如需逐帧精确的剪切，请选择“重新编码”。
 - **字幕** 只会保留到 MKV 中（其他容器不支持所有字幕格式）。
 - **单声道源的 HE-AAC：** 由于隐式 SBR/PS 信令（ADTS 需要），部分解码器（包括 FFmpeg）会把文件识别为立体声；实际内容仍是单声道。
+- **远程访问：** 电脑必须开机且处于唤醒状态（设置中可阻止睡眠）。电脑或手机上的其他 VPN 可能会阻断连接。
 - **仅限 Windows：** 程序可在 Linux 上运行以便测试，但只发布并支持 Windows x64 版本。
 
-## 名称与版本
+## 版本
 
-“5”是程序的内部编号（一系列 Windows 11 程序中的第五个），“V”后面的数字是程序版本：**5 V7** = 第 5 个程序，第 7 版（技术版本号 7.0.0）。
-每个版本都以自己的名称安装在前一版本旁边，并沿用其设置。
+在版本 7 及之前，每个版本都是独立的程序，最后一个名为“Videokonverter (5 V7)”。从版本 8 开始，程序就叫 **Videokonverter**，新版本会替换旧版本。版本 7 会继续保留；版本 8 首次启动并接管设置后，即可将其卸载。
 
-V1 至 V7 的全部更改见[更新日志](CHANGELOG.md)（英文）。
+全部更改见[更新日志](CHANGELOG.md)（英文）。
 
 ## 许可证
 
@@ -219,7 +254,9 @@ Videokonverter 采用 **GNU 通用公共许可证 v3.0 或更高版本**（[LICE
 |---|---|
 | FFmpeg 9.0.2（gyan.dev full_build-shared，包含 x264、x265、SVT-AV1、libvpx、libaom、rav1e、libopus、libvorbis、LAME、liboapv 等） | GPL-3.0 |
 | Fraunhofer FDK AAC（`libfdk-aac-2.dll`，仅供 `heaacenc.exe` 使用） | Fraunhofer FDK AAC 许可证，不含专利权 |
+| `heaacenc.exe`（自有辅助程序，`native/heaacenc.c`） | MIT，因为 FDK AAC 许可证无法与 GPL 结合 |
 | Electron / Chromium | MIT 及 Chromium 许可证 |
 | Barlow 字体 | SIL Open Font License 1.1 |
+| qrcode-generator（配对二维码） | MIT |
 
 VC-1 和 WMV 9 使用 Windows 内置的 Media Foundation 编码器，不随附任何 Microsoft 文件。

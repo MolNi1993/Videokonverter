@@ -3,9 +3,11 @@
 const fs = require('fs');
 const path = require('path');
 const F = require('../shared/formats');
+const edition = require('./edition');
 
 const DEFAULTS = {
-  language: 'de',
+  language: edition.language,
+  languageChosen: false,      // false = ask on start (public edition)
   theme: 'system',            // system | dark | light
   outputDir: '',              // '' = same folder as the input file
   keepFolderStructure: true,  // when adding folders: rebuild sub-folders below the output folder
@@ -28,7 +30,15 @@ const DEFAULTS = {
   userPresets: [],
   lastInputDir: '',
   windowBounds: null,
-  firstRun: true
+  /* remote access with the Android app */
+  remoteEnabled: false,
+  remotePort: 47868,
+  remoteLan: true,
+  remoteTailscale: true,
+  remoteStayTray: true,       // closing the window keeps the app reachable in the tray
+  remoteKeepAwake: false,
+  remoteFolders: null,        // folders a paired device may browse; null = the user's video folder
+  remoteOutputDir: ''         // converted videos of the phone; '' = output folder or Videos\\Videokonverter
 };
 
 class Settings {
@@ -41,13 +51,14 @@ class Settings {
     this.migratedFrom = null;
     // First start of a new version: take over settings and own presets of the previous one (separate app folder)
     if (!fs.existsSync(this.file)) {
-      // newest previous version first (V6, then V5, V4, V3, V2, V1 / V1.1)
-      const v1 = ['Videokonverter (5 V6)', 'Videokonverter (5 V5)', 'Videokonverter (5 V4)', 'Videokonverter (5 V3)', 'Videokonverter (5 V2)', 'Videokonverter (5 V1)'].map((d) => path.join(path.dirname(dir), d, 'settings.json')).find((f) => fs.existsSync(f));
+      // newest previous version first
+      const v1 = edition.legacy.map((d) => path.join(path.dirname(dir), d, 'settings.json')).find((f) => fs.existsSync(f));
       try {
         if (v1) {
           fs.mkdirSync(dir, { recursive: true });
           const old = JSON.parse(fs.readFileSync(v1, 'utf8'));
           delete old.windowBounds;
+          old.languageChosen = true;
           fs.writeFileSync(this.file, JSON.stringify(old, null, 2), 'utf8');
           this.migratedFrom = v1;
         }

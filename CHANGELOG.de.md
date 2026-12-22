@@ -2,8 +2,16 @@
 
 **Deutsch** · [English](CHANGELOG.md)
 
-Programmname „Videokonverter (5 Vx)“: 5 = interne Programmnummer, x = Version. Jede Version installiert sich unter eigenem Namen und übernimmt beim ersten Start die Einstellungen der neuesten Vorversion.
+Bis Version 7 war jede Version ein eigenes Programm mit dem Namen „Videokonverter (5 Vx)“. Seit Version 8 heißt das Programm „Videokonverter“, und neue Versionen ersetzen die vorherige.
 Die Nummern F001 … F010 bezeichnen Fehlerberichte; zu jedem gibt es einen Regressionstest in `test/`.
+
+## V8 (8.0.0)
+
+- **Fernzugriff** für die Android-App [Videokonverter Remote](https://github.com/MolNi1993/Videokonverter-Remote): Videos senden, Zielformat wählen, Warteschlange steuern, Videos aus freigegebenen Ordnern des PCs konvertieren, fertige Dateien abspielen und laden. Im Heimnetz und über Tailscale, verschlüsselt, Kopplung per QR-Code, standardmäßig aus. Beschreibung und Schnittstelle: [docs/FERNZUGRIFF.md](docs/FERNZUGRIFF.md).
+- Neue Seite *Fernzugriff* in allen 11 Sprachen; auf Wunsch Start mit Windows im Infobereich (`--tray`).
+- Aufträge vom Handy tragen in der Warteschlange ein Handysymbol.
+- Neuer Name „Videokonverter“ ohne Nummer. Das Programm installiert sich neben Version 7 und übernimmt deren Einstellungen und Voreinstellungen; spätere Versionen ersetzen diese.
+- Das Programm fragt beim ersten Start nach der Sprache; die Installation zeigt die Lizenzhinweise auf Deutsch oder Englisch.
 
 ## V7 (7.0.0)
 
